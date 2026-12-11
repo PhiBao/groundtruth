@@ -28,7 +28,7 @@ describe.skipIf(!enabled)("SETUP stage (e2e, real BoxLite)", () => {
       boxProvider: createBoxliteProvider({ apiKey: process.env.BOXLITE_API_KEY, restUrl: process.env.BOXLITE_REST_URL ?? "https://api.boxlite.ai" }),
       events,
       artifacts,
-      fixtureDir: "fixtures/tickets-service",
+      fixtureDir: `${process.cwd()}/fixtures/tickets-service`,
     });
 
     try {

@@ -59,8 +59,12 @@ if (install.exitCode !== 0) {
   console.error(install.stderr.slice(-2000));
   throw new Error("install/build failed in the box");
 }
+// The build must have emitted the SPA entry; retry once rather than shipping a broken deploy.
+const built = await box.exec("sh", ["-c", "test -f /app/dist/web/index.html && echo ok || (cd /app && npm run build >/dev/null 2>&1; test -f /app/dist/web/index.html && echo ok || echo missing)"]);
+if (!built.stdout.includes("ok")) throw new Error("dist/web/index.html missing after build");
 
-await box.exec("sh", ["-c", "pkill -f 'tsx src/server/index.ts' || true"]);
+const KILL_APP = `for p in /proc/[0-9]*; do cmd=$(tr '\\0' ' ' < "$p/cmdline" 2>/dev/null) || continue; case "$cmd" in *src/server/inde[x].ts*) kill -9 "\${p#/proc/}" 2>/dev/null && echo "killed \${p#/proc/}";; esac; done; sleep 1`;
+await box.exec("sh", ["-c", KILL_APP]);
 
 const env: Record<string, string> = {
   PORT: String(PORT),

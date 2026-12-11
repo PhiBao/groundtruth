@@ -1,5 +1,9 @@
 import { existsSync } from "node:fs";
 import { z } from "zod";
+import { fileURLToPath } from "node:url";
+
+/** Absolute path of the repository/app root, independent of the process cwd. */
+export const APP_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
 const EnvSchema = z.object({
   PORT: z.coerce.number().default(3000),

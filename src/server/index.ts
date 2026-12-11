@@ -2,7 +2,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { existsSync, statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
-import { loadConfig, describeConfig, type Config } from "./config.js";
+import { loadConfig, describeConfig, APP_ROOT, type Config } from "./config.js";
 import { openDb } from "./store/db.js";
 import { ticketRepo } from "./store/tickets.js";
 import { SEED_TICKETS } from "./store/seedTickets.js";
@@ -37,7 +37,7 @@ export interface Server {
   manager: RunManager;
 }
 
-const WEB_ROOT = "dist/web";
+const WEB_ROOT = join(APP_ROOT, "dist/web");
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -100,7 +100,7 @@ export async function buildServer(config: Config): Promise<Server> {
         boxProvider,
         events,
         artifacts,
-        fixtureDir: "fixtures/tickets-service",
+        fixtureDir: join(APP_ROOT, "fixtures/tickets-service"),
       });
       return { box: env.box, publicUrl: env.publicUrl };
     },

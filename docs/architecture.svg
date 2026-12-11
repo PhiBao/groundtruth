@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">Groundtruth - one run</title>
+  <desc id="desc">A failure report enters the agent runner, whose six stages are each gated by executed artifacts. Commands and files run inside a BoxLite microVM; hypothesis probes run in throwaway Sandcovery sandboxes; missing capabilities are resolved live from Wellknown. Every step becomes an event in SQLite, streamed to the war room, and ends as an attested proof bundle with three exhibits.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#191512"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#C23B22"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1C6B4A"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="640" fill="#F5EFE3"/>
+
+  <!-- title -->
+  <text x="40" y="52" font-family="Georgia, 'Times New Roman', serif" font-size="30" fill="#191512">One run</text>
+  <text x="40" y="76" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="1" fill="#4A423A">WHERE THE WORK HAPPENS · WHERE THE PROOF COMES FROM</text>
+  <line x1="40" y1="90" x2="1160" y2="90" stroke="#D8CEBC"/>
+
+  <!-- failure report card -->
+  <g>
+    <rect x="40" y="120" width="196" height="132" fill="#FCF9F2" stroke="#191512"/>
+    <text x="56" y="146" font-family="ui-monospace, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#4A423A">FAILURE REPORT</text>
+    <text x="56" y="172" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#191512">SUP-104</text>
+    <text x="56" y="192" font-family="system-ui, sans-serif" font-size="13" fill="#191512">Duplicate tickets</text>
+    <text x="56" y="210" font-family="system-ui, sans-serif" font-size="13" fill="#191512">when paging</text>
+    <text x="56" y="236" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#6B6257">a claim without</text>
+    <text x="56" y="248" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#6B6257">evidence</text>
+  </g>
+  <line x1="236" y1="186" x2="276" y2="186" stroke="#191512" marker-end="url(#arrow)"/>
+
+  <!-- agent runner -->
+  <g>
+    <rect x="280" y="120" width="496" height="132" fill="#FCF9F2" stroke="#191512"/>
+    <text x="298" y="146" font-family="ui-monospace, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#4A423A">AGENT RUNNER</text>
+    <!-- six stage chips -->
+    <g font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#191512">
+      <rect x="298" y="162" width="70" height="24" fill="#EBE3D3" stroke="#B9AC96"/><text x="307" y="178">SETUP</text>
+      <rect x="374" y="162" width="86" height="24" fill="#F3DCD3" stroke="#C23B22"/><text x="380" y="178" fill="#C23B22">REPRODUCE</text>
+      <rect x="466" y="162" width="80" height="24" fill="#EBE3D3" stroke="#B9AC96"/><text x="472" y="178">LOCALIZE</text>
+      <rect x="552" y="162" width="52" height="24" fill="#EBE3D3" stroke="#B9AC96"/><text x="562" y="178">FIX</text>
+      <rect x="610" y="162" width="66" height="24" fill="#DCEBE1" stroke="#1C6B4A"/><text x="617" y="178" fill="#1C6B4A">VERIFY</text>
+      <rect x="682" y="162" width="76" height="24" fill="#EBE3D3" stroke="#B9AC96"/><text x="688" y="178">REPORT</text>
+    </g>
+    <text x="298" y="212" font-family="system-ui, sans-serif" font-size="12" fill="#191512">Each gate is checked by execution, not by the model's claim.</text>
+    <text x="298" y="234" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#6B6257">a stage cannot advance without its artifact</text>
+  </g>
+  <line x1="776" y1="186" x2="816" y2="186" stroke="#191512" marker-end="url(#arrow)"/>
+
+  <!-- proof bundle -->
+  <g>
+    <rect x="820" y="120" width="340" height="132" fill="#FCF9F2" stroke="#191512"/>
+    <text x="838" y="146" font-family="ui-monospace, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#4A423A">PROOF BUNDLE</text>
+    <rect x="840" y="158" width="12" height="12" fill="#F3DCD3" stroke="#C23B22"/>
+    <text x="862" y="169" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#191512">A · failing test</text>
+    <rect x="840" y="182" width="12" height="12" fill="#EBE3D3" stroke="#191512"/>
+    <text x="862" y="193" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#191512">B · patch</text>
+    <rect x="840" y="206" width="12" height="12" fill="#DCEBE1" stroke="#1C6B4A"/>
+    <text x="862" y="217" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#191512">C · passing test</text>
+    <text x="838" y="242" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#6B6257">+ SHA-256 attestation</text>
+  </g>
+
+  <!-- external providers row -->
+  <!-- BoxLite -->
+  <g>
+    <rect x="280" y="320" width="330" height="150" fill="#FCF9F2" stroke="#191512" stroke-width="1.5"/>
+    <text x="298" y="346" font-family="ui-monospace, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#4A423A">BOXLITE MICROVM</text>
+    <text x="298" y="370" font-family="system-ui, sans-serif" font-size="12" fill="#191512">· fresh repo copy per run</text>
+    <text x="298" y="390" font-family="system-ui, sans-serif" font-size="12" fill="#191512">· the service, installed and running</text>
+    <text x="298" y="410" font-family="system-ui, sans-serif" font-size="12" fill="#191512">· the failing test, the patch, the green test</text>
+    <text x="298" y="430" font-family="system-ui, sans-serif" font-size="12" fill="#191512">· hardware isolation: the blast radius</text>
+    <text x="298" y="452" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#6B6257">also hosts this application</text>
+  </g>
+  <!-- Sandcovery -->
+  <g>
+    <rect x="640" y="320" width="250" height="150" fill="#FCF9F2" stroke="#191512"/>
+    <text x="656" y="346" font-family="ui-monospace, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#4A423A">SANDCOVERY</text>
+    <text x="656" y="370" font-family="system-ui, sans-serif" font-size="12" fill="#191512">ephemeral probe sandboxes</text>
+    <text x="656" y="390" font-family="system-ui, sans-serif" font-size="12" fill="#4A423A">routed to the cheapest provider</text>
+    <text x="656" y="410" font-family="system-ui, sans-serif" font-size="12" fill="#4A423A">destroyed at TTL, never reused</text>
+    <text x="656" y="436" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#6B6257">hypothesis checks only -</text>
+    <text x="656" y="450" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#6B6257">the repro VM stays clean</text>
+  </g>
+  <!-- Wellknown -->
+  <g>
+    <rect x="920" y="320" width="240" height="150" fill="#FCF9F2" stroke="#191512"/>
+    <text x="936" y="346" font-family="ui-monospace, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#4A423A">WELLKNOWN</text>
+    <text x="936" y="370" font-family="system-ui, sans-serif" font-size="12" fill="#191512">the live index of agents,</text>
+    <text x="936" y="388" font-family="system-ui, sans-serif" font-size="12" fill="#191512">MCP servers and tools</text>
+    <text x="936" y="412" font-family="system-ui, sans-serif" font-size="12" fill="#4A423A">resolved at runtime when the stack</text>
+    <text x="936" y="430" font-family="system-ui, sans-serif" font-size="12" fill="#4A423A">has no pre-wired tool</text>
+    <text x="936" y="452" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#6B6257">observed status decides</text>
+  </g>
+
+  <!-- dashed connectors from runner down -->
+  <path d="M 528 252 L 528 314" stroke="#C23B22" stroke-dasharray="4 4" fill="none" marker-end="url(#arrow-red)"/>
+  <text x="536" y="286" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#C23B22">commands + files</text>
+  <path d="M 700 252 C 700 290 740 290 748 314" stroke="#191512" stroke-dasharray="4 4" fill="none" marker-end="url(#arrow)"/>
+  <text x="712" y="286" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#4A423A">probe code</text>
+  <path d="M 760 252 C 800 290 980 285 1000 314" stroke="#1C6B4A" stroke-dasharray="4 4" fill="none" marker-end="url(#arrow-green)"/>
+  <text x="900" y="286" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#1C6B4A">resolve live tool</text>
+
+  <!-- event conveyor -->
+  <g>
+    <rect x="40" y="512" width="1120" height="52" fill="#101820"/>
+    <text x="60" y="543" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#E7E2D8">EVENTS</text>
+    <text x="150" y="543" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#6B6257">→</text>
+    <text x="176" y="543" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#E7E2D8">SQLITE LEDGER</text>
+    <text x="330" y="543" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#6B6257">→</text>
+    <text x="356" y="543" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#E7E2D8">SSE STREAM</text>
+    <text x="482" y="543" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#6B6257">→</text>
+    <text x="508" y="543" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#E7E2D8">WAR ROOM UI</text>
+    <text x="660" y="543" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#6B6257">·</text>
+    <text x="680" y="543" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#A9761C">every step is persisted before it is shown</text>
+  </g>
+
+  <!-- legend -->
+  <g font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#4A423A">
+    <rect x="40" y="590" width="12" height="12" fill="#F3DCD3" stroke="#C23B22"/>
+    <text x="60" y="600">failing / reproduced</text>
+    <rect x="210" y="590" width="12" height="12" fill="#DCEBE1" stroke="#1C6B4A"/>
+    <text x="230" y="600">verified</text>
+    <line x1="330" y1="596" x2="366" y2="596" stroke="#191512" stroke-dasharray="4 4"/>
+    <text x="374" y="600">external provider call</text>
+    <text x="960" y="600" fill="#6B6257">groundtruth · agent stack 48</text>
+  </g>
+</svg>
