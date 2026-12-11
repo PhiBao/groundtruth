@@ -70,6 +70,7 @@ button {
   font-size: var(--text-xs);
   color: var(--ink-3);
   letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- shell ---------- */
@@ -735,6 +736,7 @@ button {
   justify-content: space-between;
   gap: var(--s3);
   padding: 10px 14px 0;
+  flex-wrap: wrap;
 }
 .flip {
   display: flex;
@@ -929,6 +931,16 @@ button {
   }
   .case-head {
     flex-direction: column;
+  }
+  .stage {
+    min-width: 0;
+    flex: 1 1 auto;
+    padding: 9px 6px;
+    font-size: 9px;
+    gap: 4px;
+  }
+  .stage .num {
+    display: none;
   }
   .event {
     grid-template-columns: 58px 12px 1fr;
