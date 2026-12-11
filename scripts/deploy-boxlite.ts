@@ -37,6 +37,13 @@ if (process.argv.includes("--recreate")) {
 const box = await provider.createBox({ name: NAME, image: "node:22-bookworm-slim" });
 console.log("box:", box.id);
 
+// The BoxLite native client needs system TLS roots; the slim image has none.
+const certs = await box.exec("sh", [
+  "-c",
+  "if [ ! -f /etc/ssl/certs/ca-certificates.crt ]; then apt-get update -qq && apt-get install -y -qq ca-certificates; fi; ls /etc/ssl/certs/ca-certificates.crt",
+]);
+if (certs.exitCode !== 0) throw new Error("could not install CA certificates in the app box");
+
 const staged = mkdtempSync(join(tmpdir(), "gt-app-"));
 try {
   cpSync(".", staged, {

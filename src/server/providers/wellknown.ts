@@ -5,8 +5,8 @@ export interface DiscoveryProvider {
   search(query: string, opts?: { limit?: number; liveOnly?: boolean }): Promise<ToolRecord[]>;
   get(handle: string): Promise<ToolRecord>;
   submit(cardUrl: string): Promise<Record<string, unknown>>;
-  requestClaim(handle: string, method: "dns_txt" | "well_known" | "repo_file"): Promise<Record<string, unknown>>;
-  verifyClaim(claimId: string): Promise<Record<string, unknown>>;
+  requestClaim(handle: string, method: "dns_txt" | "well_known_file" | "repo_file"): Promise<{ id: string; snippet: string; authorization: string; raw: Record<string, unknown> }>;
+  verifyClaim(claimId: string, authorization: string): Promise<Record<string, unknown>>;
 }
 
 interface RawRecord {
@@ -44,15 +44,19 @@ export class WellknownError extends Error {
 }
 
 export function createWellknownProvider(opts: { baseUrl: string; apiKey?: string }): DiscoveryProvider {
-  async function request(path: string, init?: { method?: string; body?: unknown }): Promise<Record<string, unknown>> {
+  async function request(path: string, init?: { method?: string; body?: unknown; authorization?: string }): Promise<Record<string, unknown>> {
     const res = await fetch(`${opts.baseUrl.replace(/\/$/, "")}${path}`, {
       method: init?.method ?? "GET",
       headers: {
         ...(init?.body ? { "content-type": "application/json" } : {}),
-        ...(opts.apiKey ? { authorization: `Bearer ${opts.apiKey}` } : {}),
+        ...(init?.authorization
+          ? { authorization: init.authorization.startsWith("Bearer ") ? init.authorization : `Bearer ${init.authorization}` }
+          : opts.apiKey
+            ? { authorization: `Bearer ${opts.apiKey}` }
+            : {}),
       },
       body: init?.body ? JSON.stringify(init.body) : undefined,
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(60_000),
     });
     const text = await res.text();
     let json: Record<string, unknown> = {};
@@ -85,10 +89,23 @@ export function createWellknownProvider(opts: { baseUrl: string; apiKey?: string
       return request("/api/v1/submit", { method: "POST", body: { cardUrl } });
     },
     async requestClaim(handle, method) {
-      return request("/api/v1/claims", { method: "POST", body: { agent: handle, method } });
+      const raw = await request("/api/v1/claims", { method: "POST", body: { agent: handle, method } });
+      const claim = (raw.claim ?? raw) as Record<string, unknown>;
+      const instructions = (claim.instructions ?? {}) as Record<string, unknown>;
+      const verify = (claim.verify ?? {}) as Record<string, unknown>;
+      return {
+        id: String(claim.id ?? ""),
+        snippet: String(instructions.snippet ?? ""),
+        authorization: String(verify.authorization ?? ""),
+        raw,
+      };
     },
-    async verifyClaim(claimId) {
-      return request(`/api/v1/claims/${encodeURIComponent(claimId)}/verify`, { method: "POST", body: {} });
+    async verifyClaim(claimId, authorization) {
+      return request(`/api/v1/claims/${encodeURIComponent(claimId)}/verify`, {
+        method: "POST",
+        body: {},
+        authorization,
+      });
     },
   };
 }

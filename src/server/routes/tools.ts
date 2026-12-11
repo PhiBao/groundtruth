@@ -1,6 +1,8 @@
 import type { FastifyInstance } from "fastify";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { DiscoveryProvider } from "../providers/wellknown.js";
-import type { Config } from "../config.js";
+import { APP_ROOT, type Config } from "../config.js";
 
 export function agentCard(config: Config, derivedUrl?: string): Record<string, unknown> {
   const url = config.PUBLIC_BASE_URL ?? derivedUrl ?? `http://localhost:${config.PORT}`;
@@ -48,5 +50,14 @@ export function registerToolRoutes(app: FastifyInstance, discovery: DiscoveryPro
     const scheme = host && (host.startsWith("localhost") || host.startsWith("127.")) ? "http" : "https";
     const derived = host ? `${scheme}://${host}` : undefined;
     return agentCard(config, derived);
+  });
+
+  // Ownership proof for the Wellknown listing. The token line is published by
+  // the claim script into data/ (never committed); removing it revokes nothing
+  // by itself but breaks re-verification.
+  app.get("/.well-known/wellknown-verify.txt", async (_req, reply) => {
+    const path = join(APP_ROOT, "data/wellknown-verify.txt");
+    if (!existsSync(path)) return reply.code(404).type("text/plain").send("not published\n");
+    return reply.type("text/plain").send(readFileSync(path, "utf8"));
   });
 }
