@@ -1,0 +1,77 @@
+import Fastify, { type FastifyInstance } from "fastify";
+import { loadConfig, describeConfig, type Config } from "./config.js";
+import { openDb } from "./store/db.js";
+import { ticketRepo } from "./store/tickets.js";
+import { eventRepo, probeRepo, runRepo } from "./store/runs.js";
+import { artifactRepo } from "./store/artifacts.js";
+import { createEventLog } from "./events/eventLog.js";
+import { createModelProvider } from "./providers/model.js";
+import { createBoxliteProvider } from "./providers/boxlite.js";
+import { createSandcoveryProvider } from "./providers/sandcovery.js";
+import { createToolRegistry } from "./agent/tools/index.js";
+import { createBoxTools } from "./agent/tools/box.js";
+import { RunManager } from "./runs/runManager.js";
+import { registerRunRoutes } from "./routes/runs.js";
+import { registerEventRoutes } from "./routes/events.js";
+import { registerHealthRoutes } from "./routes/health.js";
+
+export interface Server {
+  app: FastifyInstance;
+  config: Config;
+  manager: RunManager;
+}
+
+export async function buildServer(config: Config): Promise<Server> {
+  const db = openDb(config.DATABASE_PATH);
+  const tickets = ticketRepo(db);
+  const runs = runRepo(db);
+  const probes = probeRepo(db);
+  const artifacts = artifactRepo(db);
+  const events = createEventLog(eventRepo(db));
+
+  const model = createModelProvider({
+    apiKey: config.TOKENFACTORY_API_KEY,
+    baseUrl: config.TOKENFACTORY_BASE_URL,
+    modelId: config.MODEL_ID,
+  });
+  const boxProvider = createBoxliteProvider({
+    apiKey: config.BOXLITE_API_KEY,
+    restUrl: config.BOXLITE_REST_URL,
+  });
+  const probeProvider = config.SANDCOVERY_API_KEY
+    ? createSandcoveryProvider({ apiKey: config.SANDCOVERY_API_KEY, baseUrl: config.SANDCOVERY_BASE_URL })
+    : null;
+
+  const registry = createToolRegistry(createBoxTools());
+  const manager = new RunManager({
+    runs,
+    tickets,
+    events,
+    artifacts,
+    probes,
+    model,
+    modelId: config.MODEL_ID,
+    registry,
+    probeProvider,
+    budgets: { maxSteps: config.RUN_MAX_STEPS, maxMinutes: config.RUN_MAX_MINUTES },
+  });
+
+  const app = Fastify({ logger: false });
+  registerHealthRoutes(app, config);
+  registerRunRoutes(app, manager, runs);
+  registerEventRoutes(app, events);
+
+  // Static SPA (built by Vite) is served in T16.
+  app.get("/", async () => ({ name: "Groundtruth", ok: true }));
+
+  return { app, config, manager };
+}
+
+const isMain = process.argv[1]?.endsWith("index.ts");
+if (isMain) {
+  const config = loadConfig();
+  const { app } = await buildServer(config);
+  console.log("config:", describeConfig(config));
+  await app.listen({ port: config.PORT, host: "0.0.0.0" });
+  console.log(`groundtruth listening on :${config.PORT}`);
+}
