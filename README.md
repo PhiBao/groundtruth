@@ -6,9 +6,9 @@
 
 ### Try it in 60 seconds
 
-1. Open the live app and click the case **SUP-104 - Duplicate tickets in the list when paging**.
-2. Watch the stage rail: SETUP → REPRODUCE → LOCALIZE → FIX → VERIFY → REPORT. The agent works in a real BoxLite microVM; every command and exit code is on the timeline.
-3. When it finishes, open **Case file** (or `/cases/<runId>/proof`): the failing test, the patch, the passing test, and a SHA-256 attestation over the bundle.
+1. Open the live app. The **Start here** card pins a finished case - read its proof first.
+2. Open any case in the docket (SUP-104 pagination, SUP-105 idempotency, SUP-106 timezone, SUP-107 CSV totals) or file your own report. Watch the stage rail: SETUP → REPRODUCE → LOCALIZE → FIX → VERIFY → REPORT. Every command and exit code is on the timeline.
+3. Open **Case file** on a finished case (or `/cases/<runId>/proof`): the failing test, the patch, the passing test, and a SHA-256 attestation over the bundle.
 
 Paste your own report with **File a failure report** - the same pipeline runs it against the bundled demo service.
 
@@ -61,9 +61,9 @@ The technology that enables it: strong tool-calling models, hardware-isolated mi
 
 | Sponsor | The job it does in Groundtruth | Where |
 |---|---|---|
-| **BoxLite** | Hosts the deployed app with a public URL **and** runs the reproduction VM (repo, service, failing test, patch, green test). Persistent + isolated is the requirement. | `scripts/deploy-boxlite.ts:19`, `scripts/deploy-boxlite.ts:88`, `src/server/providers/boxlite.ts:104`, `src/server/runs/setup.ts:40` |
+| **BoxLite** | Hosts the deployed app with a public URL **and** runs the reproduction VM (repo, service, failing test, patch, green test). Persistent + isolated is the requirement. | `scripts/deploy-boxlite.ts:19`, `scripts/deploy-boxlite.ts:96`, `src/server/providers/boxlite.ts:107`, `src/server/runs/setup.ts:40` |
 | **Sandcovery** | Ephemeral hypothesis probes: short-lived sandboxes routed to a provider and destroyed at TTL, kept out of the reproduction VM so the evidence stays clean. | `src/server/providers/sandcovery.ts:66`, `src/server/agent/tools/probes.ts:12` |
-| **Wellknown** | Runtime capability discovery: the agent resolves a *live* tool from the index instead of hardcoding every integration; Groundtruth is announced there too. | `src/server/providers/wellknown.ts:46`, `src/server/agent/tools/discovery.ts:13`, `src/server/routes/tools.ts:46`, `scripts/wellknown-register.ts` |
+| **Wellknown** | Runtime capability discovery: the agent resolves a *live* tool from the index instead of hardcoding every integration; Groundtruth is announced there too. | `src/server/providers/wellknown.ts:46`, `src/server/agent/tools/discovery.ts:13`, `src/server/routes/tools.ts:48`, `scripts/wellknown-register.ts` |
 
 ## Provenance
 
@@ -113,7 +113,7 @@ Deploying: `pnpm tsx scripts/deploy-boxlite.ts` (reuses the `groundtruth-app` bo
 - `fixtures/tickets-service` is a demo service written for this submission with four seeded bugs. The tickets are seeded reports about those bugs. They are the demo's subject, not fake functionality.
 - No part of the agent's reasoning, reproduction or verification is mocked. There is no recorded run played back in the live app.
 
-**Reliability observed during the build:** 5/5 successful runs after the last fix (three distinct bugs, including a repeat of the first), each producing a red→green proof. Two earlier runs failed on environment defects - a ledger-visibility bug and missing CA certificates in the app image - both fixed and both visible in the event timeline of the deployment history. The agent can still fail on a hard case; when it does, the run ends honestly with a partial record.
+**Reliability observed during the build:** 8/8 successful runs after the last fix, across four distinct bugs (pagination, idempotency, timezone, CSV money rounding) and repeats, each producing a red→green proof. Two earlier runs failed on environment defects - a ledger-visibility bug and missing CA certificates in the app image - both fixed. The agent can still fail on a hard case; when it does, the run ends honestly with a partial record.
 
 ## Security and reliability
 

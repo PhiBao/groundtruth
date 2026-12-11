@@ -84,6 +84,7 @@ const env: Record<string, string> = {
   RUN_MAX_STEPS: String(config.RUN_MAX_STEPS),
   RUN_MAX_MINUTES: String(config.RUN_MAX_MINUTES),
 };
+if (config.SHOWCASE_RUN_ID) env.SHOWCASE_RUN_ID = config.SHOWCASE_RUN_ID;
 for (const key of ["TOKENFACTORY_API_KEY", "BOXLITE_API_KEY", "SANDCOVERY_API_KEY", "WELLKNOWN_API_KEY"] as const) {
   const value = process.env[key];
   if (value) env[key] = value;
