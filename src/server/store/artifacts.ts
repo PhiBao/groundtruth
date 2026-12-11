@@ -43,7 +43,7 @@ export function artifactRepo(db: Db) {
     },
     latest(runId: string, kind: ArtifactKind): Artifact | null {
       const row = db
-        .prepare("SELECT * FROM artifacts WHERE run_id = ? AND kind = ? ORDER BY created_at DESC LIMIT 1")
+        .prepare("SELECT * FROM artifacts WHERE run_id = ? AND kind = ? ORDER BY created_at DESC, rowid DESC LIMIT 1")
         .get(runId, kind) as unknown as ArtifactRow | undefined;
       return row ? toArtifact(row) : null;
     },

@@ -50,6 +50,13 @@ export async function createReproBox(deps: SetupDeps): Promise<ReproEnvironment>
     rmSync(staged, { recursive: true, force: true });
   }
 
+  const gitInit = await box.exec(
+    "sh",
+    ["-c", "git init -q && git add -A && git -c user.email=agent@groundtruth -c user.name=groundtruth commit -qm baseline"],
+    { cwd: "/workspace" },
+  );
+  if (gitInit.exitCode !== 0) throw new Error(`Could not create the baseline commit: ${gitInit.stderr}`);
+
   const install = await box.exec("npm", ["install", "--no-audit", "--no-fund"], { cwd: "/workspace", timeoutSecs: 300 });
   events.append(runId, "output", {
     tool: "setup",

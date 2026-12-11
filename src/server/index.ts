@@ -11,6 +11,8 @@ import { createSandcoveryProvider } from "./providers/sandcovery.js";
 import { createToolRegistry } from "./agent/tools/index.js";
 import { createBoxTools } from "./agent/tools/box.js";
 import { createReproduceTools } from "./agent/tools/reproduce.js";
+import { createFindingTools } from "./agent/tools/findings.js";
+import { createFixTools } from "./agent/tools/fix.js";
 import { RunManager } from "./runs/runManager.js";
 import { createReproBox } from "./runs/setup.js";
 import { registerRunRoutes } from "./routes/runs.js";
@@ -44,7 +46,12 @@ export async function buildServer(config: Config): Promise<Server> {
     ? createSandcoveryProvider({ apiKey: config.SANDCOVERY_API_KEY, baseUrl: config.SANDCOVERY_BASE_URL })
     : null;
 
-  const registry = createToolRegistry([...createBoxTools(), ...createReproduceTools()]);
+  const registry = createToolRegistry([
+    ...createBoxTools(),
+    ...createReproduceTools(),
+    ...createFindingTools(),
+    ...createFixTools(),
+  ]);
   const manager = new RunManager({
     runs,
     tickets,
