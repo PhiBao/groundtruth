@@ -5,6 +5,7 @@ import { extname, join, normalize } from "node:path";
 import { loadConfig, describeConfig, type Config } from "./config.js";
 import { openDb } from "./store/db.js";
 import { ticketRepo } from "./store/tickets.js";
+import { SEED_TICKETS } from "./store/seedTickets.js";
 import { eventRepo, probeRepo, runRepo } from "./store/runs.js";
 import { artifactRepo } from "./store/artifacts.js";
 import { createEventLog } from "./events/eventLog.js";
@@ -51,6 +52,7 @@ const MIME: Record<string, string> = {
 export async function buildServer(config: Config): Promise<Server> {
   const db = openDb(config.DATABASE_PATH);
   const tickets = ticketRepo(db);
+  if (tickets.count() === 0) for (const t of SEED_TICKETS) tickets.create(t);
   const runs = runRepo(db);
   const probes = probeRepo(db);
   const artifacts = artifactRepo(db);

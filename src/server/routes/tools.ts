@@ -2,8 +2,8 @@ import type { FastifyInstance } from "fastify";
 import type { DiscoveryProvider } from "../providers/wellknown.js";
 import type { Config } from "../config.js";
 
-export function agentCard(config: Config): Record<string, unknown> {
-  const url = config.PUBLIC_BASE_URL ?? `http://localhost:${config.PORT}`;
+export function agentCard(config: Config, derivedUrl?: string): Record<string, unknown> {
+  const url = config.PUBLIC_BASE_URL ?? derivedUrl ?? `http://localhost:${config.PORT}`;
   return {
     name: "Groundtruth",
     description:
@@ -43,5 +43,10 @@ export function registerToolRoutes(app: FastifyInstance, discovery: DiscoveryPro
     }
   });
 
-  app.get("/.well-known/agent-card.json", async () => agentCard(config));
+  app.get("/.well-known/agent-card.json", async (req) => {
+    const host = req.headers.host;
+    const scheme = host && (host.startsWith("localhost") || host.startsWith("127.")) ? "http" : "https";
+    const derived = host ? `${scheme}://${host}` : undefined;
+    return agentCard(config, derived);
+  });
 }
