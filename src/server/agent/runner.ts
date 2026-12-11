@@ -20,6 +20,7 @@ export interface RunnerOptions {
   gates?: Partial<Record<Stage, Gate>>;
   budgets: RunnerBudgets;
   onStage?: (stage: Stage) => void;
+  onVerify?: (ctx: ToolContext) => Promise<void>;
 }
 
 export interface RunResult {
@@ -144,6 +145,7 @@ export class AgentRunner {
         return { content: `REFUSED: ${gate.reason}` };
       }
       events.append(runId, "stage_done", { stage: requested, reason: gate.reason });
+      if (requested === "verify") await this.opts.onVerify?.(this.opts.toolContext);
       const next = nextStage(requested);
       if (!next) return { content: `Stage '${requested}' accepted. The proof is complete.`, finished: true };
       this.enterStage(next);

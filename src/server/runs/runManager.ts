@@ -29,6 +29,7 @@ export interface RunManagerDeps {
   probeProvider: ProbeProvider | null;
   budgets: { maxSteps: number; maxMinutes: number };
   createBox?: (runId: string) => Promise<{ box: ToolContext["box"]; publicUrl: string | null }>;
+  assembleProof?: (runId: string, ctx: ToolContext) => Promise<void>;
 }
 
 export class RunManager {
@@ -85,6 +86,7 @@ export class RunManager {
         toolContext,
         budgets: d.budgets,
         onStage: (stage) => d.runs.update(runId, { stage }),
+        onVerify: d.assembleProof ? async (ctx) => d.assembleProof!(runId, ctx) : undefined,
       });
       const result = await runner.run();
       d.runs.update(runId, {

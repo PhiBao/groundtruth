@@ -1,0 +1,53 @@
+:root {
+  /* paper & ink */
+  --paper: #f5efe3;
+  --paper-2: #fcf9f2;
+  --paper-3: #ebe3d3;
+  --ink: #191512;
+  --ink-2: #4a423a;
+  --ink-3: #857a6d;
+  --rule: #d8cebc;
+  --rule-strong: #b9ac96;
+
+  /* evidence */
+  --signal: #c23b22;
+  --signal-soft: #f3dcd3;
+  --verified: #1c6b4a;
+  --verified-soft: #dcebe1;
+  --caution: #a9761c;
+  --caution-soft: #f1e5c9;
+  --box: #101820;
+  --box-ink: #e7e2d8;
+
+  /* type */
+  --serif: "Instrument Serif", Georgia, serif;
+  --sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-md: 18px;
+  --text-lg: 24px;
+  --text-xl: 34px;
+  --text-2xl: 52px;
+
+  /* space */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+
+  /* shape & motion */
+  --radius: 2px;
+  --hairline: 1px solid var(--rule);
+  --lift: 0 1px 0 rgba(25, 21, 18, 0.06), 0 8px 24px -16px rgba(25, 21, 18, 0.35);
+  --motion-fast: 120ms;
+  --motion: 220ms;
+  --motion-slow: 420ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

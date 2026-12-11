@@ -15,6 +15,8 @@ import { createFindingTools } from "./agent/tools/findings.js";
 import { createFixTools } from "./agent/tools/fix.js";
 import { RunManager } from "./runs/runManager.js";
 import { createReproBox } from "./runs/setup.js";
+import { assembleBundle } from "./agent/bundle.js";
+import { registerBundleRoutes } from "./routes/bundle.js";
 import { registerRunRoutes } from "./routes/runs.js";
 import { registerEventRoutes } from "./routes/events.js";
 import { registerHealthRoutes } from "./routes/health.js";
@@ -73,12 +75,27 @@ export async function buildServer(config: Config): Promise<Server> {
       });
       return { box: env.box, publicUrl: env.publicUrl };
     },
+    assembleProof: async (runId) => {
+      const run = runs.get(runId);
+      const ticket = run ? tickets.get(run.ticketId) : null;
+      if (!run || !ticket) throw new Error(`Cannot assemble bundle for ${runId}`);
+      const bundle = assembleBundle({ run, ticket, artifacts, probes, events });
+      artifacts.create({
+        runId,
+        kind: "bundle",
+        name: "proof-bundle.json",
+        content: JSON.stringify(bundle, null, 2),
+        meta: { attestation: bundle.attestation },
+      });
+      events.append(runId, "artifact", { kind: "bundle", attestation: bundle.attestation });
+    },
   });
 
   const app = Fastify({ logger: false });
   registerHealthRoutes(app, config);
   registerRunRoutes(app, manager, runs);
   registerEventRoutes(app, events);
+  registerBundleRoutes(app, { runs, tickets, artifacts, probes, events });
 
   // Static SPA (built by Vite) is served in T16.
   app.get("/", async () => ({ name: "Groundtruth", ok: true }));
