@@ -9,6 +9,7 @@ import { StatusChip, Stamp } from "../components/chip";
 import { EvidenceSidebar } from "../components/evidenceSidebar";
 import { ProofPanel } from "../components/proofPanel";
 import { ToolsDrawer } from "../components/toolsDrawer";
+import { ErrorBanner } from "../components/banners";
 
 export function Case({ id }: { id: string }) {
   const stream = useRunStream(id);
@@ -101,11 +102,8 @@ export function Case({ id }: { id: string }) {
 
       <StageRail events={stream.events} status={run?.status} />
 
-      {stream.error ? (
-        <div className="banner red" role="alert">
-          Stream error: {stream.error}
-        </div>
-      ) : null}
+      {run?.status === "failed" ? <ErrorBanner message={run.error ?? "The run failed."} /> : null}
+      {stream.error ? <ErrorBanner message={`Stream error: ${stream.error}`} /> : null}
 
       <div className="case-grid">
         <div>
