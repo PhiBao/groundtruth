@@ -1,4 +1,4 @@
-import type { ProofBundle, ProviderHealth, Run, RunEvent, Ticket } from "@shared/types";
+import type { Artifact, ProofBundle, ProviderHealth, Run, RunEvent, Ticket } from "@shared/types";
 
 export class ApiError extends Error {
   constructor(
@@ -26,12 +26,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   tickets: () => request<{ tickets: Ticket[] }>("/api/tickets"),
+  ticket: (id: string) => request<Ticket>(`/api/tickets/${id}`),
   createTicket: (input: { title: string; body: string; severity?: string }) =>
     request<Ticket>("/api/tickets", { method: "POST", body: JSON.stringify(input) }),
   runs: () => request<{ runs: Run[] }>("/api/runs"),
   run: (id: string) => request<Run>(`/api/runs/${id}`),
   startRun: (ticketId: string) => request<Run>("/api/runs", { method: "POST", body: JSON.stringify({ ticketId }) }),
   events: (id: string) => request<{ events: RunEvent[] }>(`/api/runs/${id}/events?format=json`),
+  artifacts: (id: string) => request<{ artifacts: Artifact[] }>(`/api/runs/${id}/artifacts`),
   bundle: (id: string) => request<ProofBundle>(`/api/runs/${id}/bundle`),
   health: () => request<{ ok: boolean; providers: ProviderHealth[] }>("/api/health"),
 };

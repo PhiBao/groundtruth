@@ -114,6 +114,16 @@ export interface BundleCitation {
   claim: string;
 }
 
+export interface ToolRecord {
+  handle: string;
+  name: string;
+  kind: string;
+  status: string;
+  summary: string;
+  endpoint: string | null;
+  lastObservedOkAt: string | null;
+}
+
 export interface TestExhibit {
   name: string;
   path: string;

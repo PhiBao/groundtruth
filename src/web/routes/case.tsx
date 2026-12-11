@@ -1,32 +1,123 @@
 import { useEffect, useState } from "react";
-import type { Run } from "@shared/types";
+import type { Artifact, Run, Ticket } from "@shared/types";
 import { api } from "../lib/api";
-import { StatusChip } from "../components/chip";
+import { navigate } from "../lib/router";
+import { useRunStream } from "../hooks/useRunStream";
+import { StageRail } from "../components/stageRail";
+import { Timeline } from "../components/timeline";
+import { StatusChip, Stamp } from "../components/chip";
+import { EvidenceSidebar } from "../components/evidenceSidebar";
+import { ProofPanel } from "../components/proofPanel";
+import { ToolsDrawer } from "../components/toolsDrawer";
 
 export function Case({ id }: { id: string }) {
+  const stream = useRunStream(id);
   const [run, setRun] = useState<Run | null>(null);
+  const [ticket, setTicket] = useState<Ticket | null>(null);
+  const [artifacts, setArtifacts] = useState<Artifact[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [follow, setFollow] = useState(true);
+  const [drawer, setDrawer] = useState(false);
 
   useEffect(() => {
+    setRun(null);
+    setTicket(null);
+    setArtifacts([]);
+    setError(null);
     api
       .run(id)
-      .then(setRun)
+      .then(async (r) => {
+        setRun(r);
+        setTicket(await api.ticket(r.ticketId));
+      })
       .catch((e) => setError((e as Error).message));
   }, [id]);
 
-  if (error) return <div className="banner red">{error}</div>;
-  if (!run) return <div className="skeleton" style={{ margin: 0 }} />;
+  const artifactEvents = stream.events.filter((e) => e.type === "artifact").length;
+  useEffect(() => {
+    api
+      .artifacts(id)
+      .then((r) => setArtifacts(r.artifacts))
+      .catch(() => undefined);
+  }, [id, artifactEvents]);
+
+  const finished = stream.events.some((e) => e.type === "run_finished");
+  useEffect(() => {
+    if (!finished) return;
+    api
+      .run(id)
+      .then(setRun)
+      .catch(() => undefined);
+  }, [finished, id]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "t" && !e.metaKey && !e.ctrlKey && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
+        setDrawer((d) => !d);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const reproduced = stream.events.some((e) => e.type === "artifact" && e.payload.kind === "failing_test");
+  const verified = run?.status === "succeeded";
+
+  if (error) {
+    return (
+      <div className="banner red" role="alert">
+        {error}
+      </div>
+    );
+  }
 
   return (
     <>
       <div className="case-head">
         <div>
-          <div className="eyebrow">Case {run.id}</div>
-          <h1 className="title">Run {run.status}</h1>
+          <div className="eyebrow">
+            Case {id} {ticket ? `· ${ticket.id} · ${ticket.service}` : ""}
+          </div>
+          <h1 className="title">{ticket ? ticket.title : "Loading case…"}</h1>
         </div>
-        <StatusChip status={run.status} />
+        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          {verified ? <Stamp kind="green">Verified</Stamp> : reproduced ? <Stamp kind="red">Reproduced</Stamp> : null}
+          {run ? <StatusChip status={run.status} /> : null}
+          <button className="btn ghost small" onClick={() => setDrawer(true)} title="Wellknown tools (T)">
+            Tools
+          </button>
+        </div>
       </div>
-      <div className="banner">The case workspace is being wired up in the next task.</div>
+
+      {ticket ? (
+        <div className="report-block" style={{ marginBottom: 24 }}>
+          <div className="label">
+            <span className="eyebrow">The report</span>
+            <span className="meta">{ticket.severity} severity</span>
+          </div>
+          <pre className="report-text">{ticket.body}</pre>
+        </div>
+      ) : null}
+
+      <StageRail events={stream.events} status={run?.status} />
+
+      {stream.error ? (
+        <div className="banner red" role="alert">
+          Stream error: {stream.error}
+        </div>
+      ) : null}
+
+      <div className="case-grid">
+        <div>
+          <Timeline events={stream.events} follow={follow} onFollowChange={setFollow} loading={stream.loading} />
+          <ProofPanel artifacts={artifacts} onOpenProof={() => navigate(`/cases/${id}/proof`)} />
+        </div>
+        <aside className="side" aria-label="Evidence">
+          <EvidenceSidebar run={run} events={stream.events} artifacts={artifacts} connected={stream.connected} />
+        </aside>
+      </div>
+
+      <ToolsDrawer open={drawer} onClose={() => setDrawer(false)} />
     </>
   );
 }
