@@ -50,8 +50,8 @@ export function createBoxTools(): AgentTool[] {
       async execute(ctx, raw): Promise<ToolResult> {
         const a = execArgs.parse(raw);
         const box = requireBox(ctx);
-        ctx.events.append(ctx.runId, "command", { tool: "box_exec", cmd: a.cmd, args: a.args, cwd: a.cwd ?? null });
-        const r = await box.exec(a.cmd, a.args, { cwd: a.cwd, timeoutSecs: a.timeoutSecs ?? 120 });
+        const cmdEvent = ctx.events.append(ctx.runId, "command", { tool: "box_exec", cmd: a.cmd, args: a.args, cwd: a.cwd ?? null });
+        const r = await box.exec(a.cmd, a.args, { cwd: a.cwd, timeoutSecs: a.timeoutSecs ?? 60 });
         const out = truncate(r.stdout);
         const err = truncate(r.stderr);
         if (out.truncated || err.truncated) {
@@ -62,14 +62,14 @@ export function createBoxTools(): AgentTool[] {
             content: `$ ${a.cmd} ${a.args.join(" ")}\n\n--- stdout ---\n${r.stdout}\n\n--- stderr ---\n${r.stderr}`,
           });
         }
-        ctx.events.append(ctx.runId, "output", {
+        const outEvent = ctx.events.append(ctx.runId, "output", {
           tool: "box_exec",
           exitCode: r.exitCode,
           stdout: out.text,
           stderr: err.text,
         });
         return {
-          content: `exit ${r.exitCode}\n--- stdout ---\n${out.text}\n--- stderr ---\n${err.text}`,
+          content: `exit ${r.exitCode}\n--- stdout ---\n${out.text}\n--- stderr ---\n${err.text}\n[E${cmdEvent.id} command, E${outEvent.id} output]`,
           isError: r.exitCode !== 0,
         };
       },
@@ -93,9 +93,9 @@ export function createBoxTools(): AgentTool[] {
         const b64 = Buffer.from(a.content, "utf8").toString("base64");
         const dir = a.path.slice(0, a.path.lastIndexOf("/")) || "/";
         const r = await box.exec("sh", ["-c", `mkdir -p '${dir}' && printf %s '${b64}' | base64 -d > '${a.path}'`]);
-        ctx.events.append(ctx.runId, "command", { tool: "box_write_file", path: a.path, bytes: a.content.length });
-        if (r.exitCode !== 0) return { content: `write failed: ${r.stderr}`, isError: true };
-        return { content: `wrote ${a.content.length} bytes to ${a.path}` };
+        const event = ctx.events.append(ctx.runId, "command", { tool: "box_write_file", path: a.path, bytes: a.content.length });
+        if (r.exitCode !== 0) return { content: `write failed: ${r.stderr} [E${event.id}]`, isError: true };
+        return { content: `wrote ${a.content.length} bytes to ${a.path} [E${event.id} command]` };
       },
     },
     {

@@ -64,7 +64,7 @@ export function createReproduceTools(): AgentTool[] {
           content: output,
           meta: { exitCode: r.exitCode, testFile: a.path, failedTests: failed, passedTests: passed, failureClass },
         });
-        ctx.events.append(ctx.runId, "artifact", {
+        const event = ctx.events.append(ctx.runId, "artifact", {
           kind,
           name: a.path,
           artifactId: artifact.id,
@@ -73,7 +73,7 @@ export function createReproduceTools(): AgentTool[] {
           failureClass,
         });
         return {
-          content: `exit ${r.exitCode} (${kind})\nfailed: ${failed.join(", ") || "none"}\npassed: ${passed.length}\n--- output tail ---\n${output.slice(-3000)}`,
+          content: `exit ${r.exitCode} (${kind})\nfailed: ${failed.join(", ") || "none"}\npassed: ${passed.length}\n--- output tail ---\n${output.slice(-3000)}\n[E${event.id} artifact ${artifact.id}]`,
           isError: false,
         };
       },

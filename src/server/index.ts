@@ -11,16 +11,20 @@ import { createEventLog } from "./events/eventLog.js";
 import { createModelProvider } from "./providers/model.js";
 import { createBoxliteProvider } from "./providers/boxlite.js";
 import { createSandcoveryProvider } from "./providers/sandcovery.js";
+import { createWellknownProvider } from "./providers/wellknown.js";
 import { createToolRegistry } from "./agent/tools/index.js";
 import { createBoxTools } from "./agent/tools/box.js";
 import { createReproduceTools } from "./agent/tools/reproduce.js";
 import { createFindingTools } from "./agent/tools/findings.js";
 import { createFixTools } from "./agent/tools/fix.js";
+import { createDiscoveryTools } from "./agent/tools/discovery.js";
 import { RunManager } from "./runs/runManager.js";
 import { createReproBox } from "./runs/setup.js";
 import { assembleBundle } from "./agent/bundle.js";
 import { registerBundleRoutes } from "./routes/bundle.js";
 import { registerTicketRoutes } from "./routes/tickets.js";
+import { registerArtifactRoutes } from "./routes/artifacts.js";
+import { registerToolRoutes } from "./routes/tools.js";
 import { registerRunRoutes } from "./routes/runs.js";
 import { registerEventRoutes } from "./routes/events.js";
 import { registerHealthRoutes } from "./routes/health.js";
@@ -63,12 +67,17 @@ export async function buildServer(config: Config): Promise<Server> {
   const probeProvider = config.SANDCOVERY_API_KEY
     ? createSandcoveryProvider({ apiKey: config.SANDCOVERY_API_KEY, baseUrl: config.SANDCOVERY_BASE_URL })
     : null;
+  const discovery = createWellknownProvider({
+    baseUrl: config.WELLKNOWN_BASE_URL,
+    apiKey: config.WELLKNOWN_API_KEY,
+  });
 
   const registry = createToolRegistry([
     ...createBoxTools(),
     ...createReproduceTools(),
     ...createFindingTools(),
     ...createFixTools(),
+    ...createDiscoveryTools(discovery),
   ]);
   const manager = new RunManager({
     runs,
@@ -113,6 +122,8 @@ export async function buildServer(config: Config): Promise<Server> {
   registerEventRoutes(app, events);
   registerBundleRoutes(app, { runs, tickets, artifacts, probes, events });
   registerTicketRoutes(app, tickets);
+  registerArtifactRoutes(app, artifacts, runs);
+  registerToolRoutes(app, discovery, config);
 
   // Static SPA (built by Vite).
   if (existsSync(WEB_ROOT)) {

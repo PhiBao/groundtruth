@@ -50,12 +50,21 @@ export async function createReproBox(deps: SetupDeps): Promise<ReproEnvironment>
     rmSync(staged, { recursive: true, force: true });
   }
 
-  const gitInit = await box.exec(
-    "sh",
-    ["-c", "git init -q && git add -A && git -c user.email=agent@groundtruth -c user.name=groundtruth commit -qm baseline"],
-    { cwd: "/workspace" },
-  );
-  if (gitInit.exitCode !== 0) throw new Error(`Could not create the baseline commit: ${gitInit.stderr}`);
+  const gitCheck = await box.exec("git", ["--version"]);
+  if (gitCheck.exitCode !== 0) {
+    const install = await box.exec("sh", [
+      "-c",
+      "if command -v apt-get >/dev/null; then apt-get update -qq && apt-get install -y -qq git; else apk add --no-cache git; fi",
+    ]);
+    events.append(runId, "output", {
+      tool: "setup",
+      step: "install git",
+      exitCode: install.exitCode,
+      stdout: install.stdout.slice(-800),
+      stderr: install.stderr.slice(-800),
+    });
+    if (install.exitCode !== 0) throw new Error(`Could not install git in the reproduction box: ${install.stderr.slice(-400)}`);
+  }
 
   const install = await box.exec("npm", ["install", "--no-audit", "--no-fund"], { cwd: "/workspace", timeoutSecs: 300 });
   events.append(runId, "output", {
@@ -66,6 +75,13 @@ export async function createReproBox(deps: SetupDeps): Promise<ReproEnvironment>
     stderr: install.stderr.slice(-1500),
   });
   if (install.exitCode !== 0) throw new Error(`npm install failed in the reproduction box: ${install.stderr.slice(-500)}`);
+
+  const gitInit = await box.exec(
+    "sh",
+    ["-c", "git init -q && git add -A && git -c user.email=agent@groundtruth -c user.name=groundtruth commit -qm baseline"],
+    { cwd: "/workspace" },
+  );
+  if (gitInit.exitCode !== 0) throw new Error(`Could not create the baseline commit: ${gitInit.stderr}`);
 
   const baseline = await box.exec("npm", ["test"], { cwd: "/workspace", timeoutSecs: 180 });
   deps.artifacts.create({

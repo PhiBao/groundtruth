@@ -16,7 +16,7 @@ export function createFixTools(): AgentTool[] {
       },
       async execute(ctx: ToolContext, _raw): Promise<ToolResult> {
         if (!ctx.box) return { content: "No reproduction box attached", isError: true };
-        const r = await ctx.box.exec("sh", ["-c", "git add -A && git diff --cached"], { cwd: "/workspace" });
+        const r = await ctx.box.exec("sh", ["-c", "git add -A && git diff --cached -- . ':(exclude)package-lock.json' ':(exclude)pnpm-lock.yaml'"], { cwd: "/workspace" });
         if (r.exitCode !== 0) return { content: `git diff failed: ${r.stderr}`, isError: true };
         if (!r.stdout.trim()) return { content: "No changes to record - edit files first.", isError: true };
         const files = parseDiffFiles(r.stdout);

@@ -24,8 +24,9 @@ function setup() {
     probeProvider: null,
     boxPublicUrl: null,
   };
-  const tool = createFindingTools()[0]!;
-  return { ctx, tool, execution, output };
+  const tool = createFindingTools().find((t) => t.schema.name === "record_finding")!;
+  const ledger = createFindingTools().find((t) => t.schema.name === "read_ledger")!;
+  return { ctx, tool, ledger, execution, output };
 }
 
 describe("record_finding", () => {
@@ -55,5 +56,11 @@ describe("record_finding", () => {
   it("the LOCALIZE gate refuses an uncited finding", async () => {
     const { ctx } = setup();
     expect((await DEFAULT_GATES.localize(ctx)).ok).toBe(false);
+  });
+
+  it("read_ledger lists events with their ids", async () => {
+    const { ctx, ledger, execution } = setup();
+    const result = await ledger.execute(ctx, { limit: 5 });
+    expect(result.content).toContain(`E${execution.id} command`);
   });
 });

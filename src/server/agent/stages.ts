@@ -21,17 +21,17 @@ export const STAGE_TITLES: Record<Stage, string> = {
 
 export const STAGE_INSTRUCTIONS: Record<Stage, string> = {
   setup:
-    "The reproduction box is being prepared with the repository. Confirm the service installs and its health endpoint answers. Use box_exec. Then call finish_stage for 'setup'.",
+    "The harness has already prepared /workspace in the box: the repository is copied, dependencies installed, the service started and the baseline suite proven (see box_ready). Do one quick check if you doubt it (npm test), then call finish_stage for 'setup'.",
   reproduce:
-    "Write a test that reproduces the REPORTED symptom, save it in the repo's test directory, and run it. The harness requires a failing test artifact whose failure is caused by the reported bug - not a syntax or import error. Iterate until the test fails for the right reason, then call finish_stage for 'reproduce'.",
+    "Write a test that reproduces the REPORTED symptom, save it under /workspace/tests/, and run it with run_test. The harness requires a failing test exhibit whose failure is caused by the reported bug - not a syntax or import error. Iterate until it fails for the right reason, then call finish_stage for 'reproduce'.",
   localize:
-    "Find the root cause with executed evidence. Inspect the failing code path, database rows, and logs. Record at least one finding that cites the events you executed. Then call finish_stage for 'localize'.",
+    "Find the root cause with executed evidence. Read /workspace/src, query the service, and check the data. Record at least one finding with record_finding that names the offending code and cites the ledger ids (E12) of the commands or artifacts that prove it. Then call finish_stage for 'localize'.",
   fix:
-    "Apply the smallest correct fix to the repository in the box. Produce a unified diff of your changes. Then call finish_stage for 'fix'.",
+    "Apply the smallest correct fix under /workspace with box_write_file, then call record_patch to capture the unified diff. Then call finish_stage for 'fix'.",
   verify:
-    "Re-run the exact test from the reproduce stage. It must pass. If it fails, revise the fix. Then call finish_stage for 'verify'.",
+    "Re-run the exact same test file from the reproduce stage with run_test. It must pass. If it fails, revise the fix (revert_workspace is available) and try again. Then call finish_stage for 'verify'.",
   report:
-    "Summarize the root cause in two or three sentences, citing executed evidence. Then call finish_stage for 'report'.",
+    "The harness assembles the proof bundle when verify passes. Give a two-sentence root-cause summary, then call finish_stage for 'report'.",
 };
 
 export const DEFAULT_GATES: Record<Stage, Gate> = {

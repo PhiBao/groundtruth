@@ -1,0 +1,47 @@
+import type { FastifyInstance } from "fastify";
+import type { DiscoveryProvider } from "../providers/wellknown.js";
+import type { Config } from "../config.js";
+
+export function agentCard(config: Config): Record<string, unknown> {
+  const url = config.PUBLIC_BASE_URL ?? `http://localhost:${config.PORT}`;
+  return {
+    name: "Groundtruth",
+    description:
+      "Reproduction-first debugging agent: takes a failure report, reproduces it in an isolated machine, proves the root cause, fixes it and verifies the same test goes green.",
+    url,
+    version: "0.1.0",
+    protocolVersion: "0.3.0",
+    capabilities: { streaming: false },
+    defaultInputModes: ["text/plain"],
+    defaultOutputModes: ["text/plain"],
+    skills: [
+      {
+        id: "reproduce-failure",
+        name: "Reproduce a failure report",
+        description: "Runs a report against a repository in an isolated microVM and returns a failing test that proves the symptom.",
+        tags: ["debugging", "reproduction", "testing"],
+      },
+      {
+        id: "proof-bundle",
+        name: "Produce a proof bundle",
+        description: "Returns a cited root cause, the failing test, the patch and the passing test with an attestation hash.",
+        tags: ["debugging", "evidence", "mcp"],
+      },
+    ],
+  };
+}
+
+export function registerToolRoutes(app: FastifyInstance, discovery: DiscoveryProvider | null, config: Config): void {
+  app.get<{ Querystring: { q?: string } }>("/api/tools/resolve", async (req, reply) => {
+    if (!discovery) return reply.code(503).send({ error: "discovery unavailable" });
+    const q = (req.query.q ?? "").trim() || "web search";
+    try {
+      const tools = await discovery.search(q, { limit: 8 });
+      return { tools };
+    } catch (e) {
+      return reply.code(502).send({ error: (e as Error).message });
+    }
+  });
+
+  app.get("/.well-known/agent-card.json", async () => agentCard(config));
+}

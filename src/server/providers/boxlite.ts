@@ -145,7 +145,14 @@ export function createBoxliteProvider(opts: {
         o.name,
       );
       await box.start();
-      return wrapBox(rt(), box, o.name);
+      const wrapped = wrapBox(rt(), box, o.name);
+      // The VM may still be booting right after start; wait until it answers.
+      for (let attempt = 0; attempt < 10; attempt++) {
+        const probe = await wrapped.exec("true").catch(() => ({ exitCode: 1, stdout: "", stderr: "" }));
+        if (probe.exitCode === 0) break;
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+      return wrapped;
     },
   };
 }
