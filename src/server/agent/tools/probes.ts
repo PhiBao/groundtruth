@@ -11,7 +11,7 @@ export function createProbeTools(): AgentTool[] {
       schema: {
         name: "spawn_probe",
         description:
-          "Run a short throwaway script in an ephemeral sandbox (Sandcovery) for a hypothesis check: parse logs, query data, try an endpoint. It never touches the reproduction workspace and the sandbox is destroyed afterwards. Two at once at most.",
+          "Run a short throwaway script in an ephemeral sandbox (Sandcovery) for a hypothesis check: parse logs, query data, try an endpoint, run untrusted snippet code. It never touches the reproduction workspace and the sandbox is destroyed afterwards. The sandbox has python3, jq and curl (no node). In your code, {{SERVICE_URL}} is replaced with the reproduction service's public URL. Two at once at most.",
         parameters: {
           type: "object",
           properties: {
@@ -25,16 +25,17 @@ export function createProbeTools(): AgentTool[] {
         if (!ctx.probeProvider) return { content: "Sandcovery is not available in this run.", isError: true };
         if (active >= MAX_CONCURRENT) return { content: `Already ${active} probes running. Wait for them to finish.`, isError: true };
         const a = z.object({ language: z.enum(["sh", "node", "python"]).default("sh"), code: z.string().min(1).max(20000) }).parse(raw);
+        const code = ctx.boxPublicUrl ? a.code.split("{{SERVICE_URL}}").join(ctx.boxPublicUrl) : a.code;
         active++;
         const probeId = `pr_${randomUUID().slice(0, 8)}`;
         let sandbox: Awaited<ReturnType<NonNullable<ToolContext["probeProvider"]>["createSandbox"]>> | null = null;
         try {
           sandbox = await ctx.probeProvider.createSandbox({ ttlSeconds: 180 });
-          ctx.probes.create({ id: probeId, runId: ctx.runId, sandboxId: sandbox.id, provider: sandbox.provider, command: `${a.language}: ${a.code.slice(0, 140)}` });
+          ctx.probes.create({ id: probeId, runId: ctx.runId, sandboxId: sandbox.id, provider: sandbox.provider, command: `${a.language}: ${code.slice(0, 140)}` });
           ctx.events.append(ctx.runId, "probe_started", { probeId, sandboxId: sandbox.id, provider: sandbox.provider, language: a.language });
 
           const file = a.language === "python" ? "/tmp/probe.py" : a.language === "node" ? "/tmp/probe.mjs" : "/tmp/probe.sh";
-          const b64 = Buffer.from(a.code, "utf8").toString("base64");
+          const b64 = Buffer.from(code, "utf8").toString("base64");
           await sandbox.exec(`printf %s '${b64}' | base64 -d > ${file}`);
           const cmd = a.language === "python" ? `python3 ${file}` : a.language === "node" ? `node ${file}` : `sh ${file}`;
           const r = await sandbox.exec(cmd, 90_000);

@@ -16,19 +16,19 @@ export function createFixTools(): AgentTool[] {
       },
       async execute(ctx: ToolContext, _raw): Promise<ToolResult> {
         if (!ctx.box) return { content: "No reproduction box attached", isError: true };
-        const r = await ctx.box.exec("sh", ["-c", "git add -A && git diff --cached -- . ':(exclude)package-lock.json' ':(exclude)pnpm-lock.yaml'"], { cwd: "/workspace" });
+        const r = await ctx.box.exec("sh", ["-c", "git add -A && git diff --cached -- . ':(exclude)package-lock.json' ':(exclude)pnpm-lock.yaml' ':(exclude)tests/'"], { cwd: "/workspace" });
         if (r.exitCode !== 0) return { content: `git diff failed: ${r.stderr}`, isError: true };
-        if (!r.stdout.trim()) return { content: "No changes to record - edit files first.", isError: true };
+        if (!r.stdout.trim()) return { content: "No source changes to record - edit the service's source files first (test files and lockfiles are excluded from the patch exhibit).", isError: true };
         const files = parseDiffFiles(r.stdout);
         const artifact = ctx.artifacts.create({
           runId: ctx.runId,
           kind: "patch",
           name: files.join(", ").slice(0, 120) || "patch.diff",
           content: r.stdout,
-          meta: { files },
+          meta: { files, excluded: ["tests/", "lockfiles"] },
         });
-        ctx.events.append(ctx.runId, "artifact", { kind: "patch", artifactId: artifact.id, files });
-        return { content: `patch recorded (${artifact.id}) touching ${files.length} file(s): ${files.join(", ")}` };
+        const event = ctx.events.append(ctx.runId, "artifact", { kind: "patch", artifactId: artifact.id, files });
+        return { content: `patch recorded (${artifact.id}) touching ${files.length} source file(s): ${files.join(", ")} [E${event.id} artifact]` };
       },
     },
     {

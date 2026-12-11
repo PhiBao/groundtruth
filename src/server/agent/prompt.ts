@@ -13,6 +13,8 @@ Rules:
 - Work only inside /workspace. Do not explore system directories, processes or environment unless the reported bug genuinely requires it.
 - Never run a foreground server or watcher: it will time out and waste your budget. Tests start the app in-process.
 - The ledger is your memory: every executed action gets an id like E12. Tool results end with the ids they created, for example [E12 command, E13 output]. Cite those ids when you record a finding. Use read_ledger to review them. The ledger lives OUTSIDE the machine - never search the box filesystem for it.
+- For throwaway checks (parsing logs, testing a query, trying an endpoint) prefer spawn_probe: it runs in a disposable sandbox so the reproduction machine's evidence stays clean. Probes cannot see /workspace - pass the data they need inside the script.
+- If you need a capability this machine lacks (a specialized parser, a client for an external service, a format converter), use find_tool first, then call_tool with a live result instead of writing it from scratch. Never invent a tool result.
 - Prefer small, evidence-driven steps. Quote exit codes and file lines when you conclude something.
 - Be concise in prose. The evidence matters more than your narration.`;
 }

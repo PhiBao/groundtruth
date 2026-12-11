@@ -32,6 +32,7 @@ export function ProofPanel({
   const exhibit = tab === "fail" ? failing : tab === "patch" ? patch : passing;
   const exitCode = exhibit ? Number(exhibit.meta.exitCode) : NaN;
   const failedName = Array.isArray(failing.meta.failedTests) ? String(failing.meta.failedTests[0]) : failing.name;
+  const copy = (text: string) => navigator.clipboard?.writeText(text).catch(() => undefined);
 
   return (
     <section className="proof" aria-label="Proof bundle">
@@ -75,7 +76,12 @@ export function ProofPanel({
               <span className="meta">
                 {exhibit.name} · {exhibit.id}
               </span>
-              <span className={`exit ${exitCode === 0 ? "good" : "bad"}`}>exit {Number.isNaN(exitCode) ? "?" : exitCode}</span>
+              <span style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                <span className={`exit ${exitCode === 0 ? "good" : "bad"}`}>exit {Number.isNaN(exitCode) ? "?" : exitCode}</span>
+                <button className="expand" onClick={() => copy(exhibit.content)}>
+                  copy
+                </button>
+              </span>
             </div>
             {tab === "patch" ? <Diff text={exhibit.content} /> : <pre className="term" style={{ margin: 12, maxHeight: 300 }}>{exhibit.content}</pre>}
           </div>

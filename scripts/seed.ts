@@ -11,8 +11,6 @@ try {
 const db = openDb(process.env.DATABASE_PATH ?? "./data/groundtruth.db");
 const tickets = ticketRepo(db);
 
-if (tickets.count() === 0) {
-  for (const t of SEED_TICKETS) tickets.create(t);
-}
+for (const t of SEED_TICKETS) if (!tickets.get(t.id)) tickets.create(t);
 
 console.log("tickets in db:", tickets.count());

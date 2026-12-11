@@ -33,6 +33,15 @@ export function createApp(db) {
     res.json({ ...ticket, overdue });
   });
 
+  app.get("/tickets/:id/export", (req, res) => {
+    const ticket = db.prepare("SELECT * FROM tickets WHERE id = ?").get(req.params.id);
+    if (!ticket) return res.status(404).json({ error: "not found" });
+    const charges = db.prepare("SELECT * FROM charges WHERE ticket_id = ? ORDER BY id").all(req.params.id);
+    const lines = charges.map((c) => `${c.id},${c.label},${(c.amount_cents / 100).toFixed(2)}`);
+    const total = charges.reduce((sum, c) => sum + Math.round(c.amount_cents / 100), 0);
+    res.type("text/csv").send(["charge_id,label,amount", ...lines, `TOTAL,,${total.toFixed(2)}`].join("\n"));
+  });
+
   app.post("/tickets/:id/comments", (req, res) => {
     const ticket = db.prepare("SELECT id FROM tickets WHERE id = ?").get(req.params.id);
     if (!ticket) return res.status(404).json({ error: "not found" });

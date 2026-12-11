@@ -70,6 +70,9 @@ function wrapBox(runtime: Boxlite, box: RuntimeBox, name: string): BoxHandle {
         opts.timeoutSecs ?? null,
         opts.cwd ?? null,
       );
+      // Non-interactive exec: close stdin so commands that read it (cat, grep,
+      // node, ...) exit instead of hanging until the timeout.
+      await execution.stdin().then((s) => s.close()).catch(() => undefined);
       const [stdout, stderr, result] = await Promise.all([
         execution.stdout().then(collect),
         execution.stderr().then(collect),

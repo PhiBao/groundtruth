@@ -251,6 +251,27 @@ button {
   outline-offset: 2px;
 }
 
+/* ---------- showcase ---------- */
+.showcase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s5);
+  flex-wrap: wrap;
+  border: var(--hairline);
+  border-left: 4px solid var(--verified);
+  background: var(--paper-2);
+  padding: var(--s4) var(--s5);
+  margin-top: var(--s5);
+  box-shadow: var(--lift);
+}
+.showcase-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: var(--text-lg);
+  margin: 4px 0 2px;
+}
+
 /* ---------- inbox ---------- */
 .inbox-grid {
   display: grid;

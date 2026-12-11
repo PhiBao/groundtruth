@@ -25,7 +25,7 @@ export const STAGE_INSTRUCTIONS: Record<Stage, string> = {
   reproduce:
     "Write a test that reproduces the REPORTED symptom, save it under /workspace/tests/, and run it with run_test. The harness requires a failing test exhibit whose failure is caused by the reported bug - not a syntax or import error. Iterate until it fails for the right reason, then call finish_stage for 'reproduce'.",
   localize:
-    "Find the root cause with executed evidence. Read /workspace/src, query the service, and check the data. Record at least one finding with record_finding that names the offending code and cites the ledger ids (E12) of the commands or artifacts that prove it. Then call finish_stage for 'localize'.",
+    "Find the root cause with executed evidence. Read /workspace/src, query the service, and check the data. If a hypothesis can be checked without touching the workspace (parse a log, try a query on a data copy, exercise an endpoint), run it with spawn_probe - it is disposable. Record at least one finding with record_finding that names the offending code and cites the ledger ids (E12) of the commands or artifacts that prove it. Then call finish_stage for 'localize'.",
   fix:
     "Apply the smallest correct fix under /workspace with box_write_file, then call record_patch to capture the unified diff. Then call finish_stage for 'fix'.",
   verify:

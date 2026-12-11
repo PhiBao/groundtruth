@@ -25,3 +25,11 @@ The fixture repo `fixtures/tickets-service/` is copied into the reproduction VM,
 - Expected: overdue only after the due date's end of day.
 - Failing test shape: seed a ticket due today, assert `overdue === false` (and a ticket due yesterday is true).
 - Fix area: `src/app.js` overdue computation.
+
+## Bug 4 - export total does not match the line items
+
+- Report: "The CSV export for T-100 reports TOTAL 6.00 while the line items sum to 5.97."
+- Cause: `GET /tickets/:id/export` totals with `Math.round(amount_cents / 100)` per charge - rounding each charge to whole dollars - instead of summing cents and formatting once.
+- Expected: TOTAL equals the sum of the displayed line items.
+- Failing test shape: fetch the export, parse the CSV, assert |sum(lines) - total| < 0.001.
+- Fix area: `src/app.js` export handler.

@@ -52,7 +52,7 @@ const MIME: Record<string, string> = {
 export async function buildServer(config: Config): Promise<Server> {
   const db = openDb(config.DATABASE_PATH);
   const tickets = ticketRepo(db);
-  if (tickets.count() === 0) for (const t of SEED_TICKETS) tickets.create(t);
+  for (const t of SEED_TICKETS) if (!tickets.get(t.id)) tickets.create(t);
   const runs = runRepo(db);
   const probes = probeRepo(db);
   const artifacts = artifactRepo(db);
@@ -128,6 +128,13 @@ export async function buildServer(config: Config): Promise<Server> {
   registerTicketRoutes(app, tickets);
   registerArtifactRoutes(app, artifacts, runs);
   registerToolRoutes(app, discovery, config);
+
+  // Public, non-secret runtime configuration for the SPA.
+  app.get("/api/config", async () => ({
+    showcaseRunId: config.SHOWCASE_RUN_ID ?? null,
+    serviceScope: "tickets-service",
+    deadlineNote: null,
+  }));
 
   // Static SPA (built by Vite).
   if (existsSync(WEB_ROOT)) {

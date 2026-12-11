@@ -4,9 +4,28 @@ import { api } from "../lib/api";
 import { navigate } from "../lib/router";
 import { TicketRow } from "../components/ticketRow";
 
+const EXAMPLES = [
+  {
+    label: "duplicate rows when paging",
+    title: "Tickets repeat across pages",
+    body: "When I page through /tickets with limit=10, the same ticket appears twice on page 1, and some tickets never appear at all.\n\nEndpoint: GET /tickets?page=1&limit=10",
+  },
+  {
+    label: "comment saved twice",
+    title: "A retried comment is stored twice",
+    body: "Our client retried POST /tickets/:id/comments with the same Idempotency-Key after a timeout and we got two identical comments.",
+  },
+  {
+    label: "overdue a day early",
+    title: "Overdue flag is a day early",
+    body: "A ticket due today is flagged overdue in the morning. GET /tickets/T-100 shows overdue=true before the due date has ended.",
+  },
+];
+
 export function Inbox() {
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [runs, setRuns] = useState<Run[]>([]);
+  const [showcaseRunId, setShowcaseRunId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [title, setTitle] = useState("");
@@ -14,9 +33,10 @@ export function Inbox() {
 
   const load = useCallback(async () => {
     try {
-      const [t, r] = await Promise.all([api.tickets(), api.runs()]);
+      const [t, r, c] = await Promise.all([api.tickets(), api.runs(), api.config()]);
       setTickets(t.tickets);
       setRuns(r.runs);
+      setShowcaseRunId(c.showcaseRunId);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -32,6 +52,9 @@ export function Inbox() {
     runs
       .filter((r) => r.ticketId === ticketId)
       .sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1))[0];
+
+  const showcaseRun = showcaseRunId ? runs.find((r) => r.id === showcaseRunId) : undefined;
+  const showcaseTicket = showcaseRun ? tickets?.find((t) => t.id === showcaseRun.ticketId) : undefined;
 
   const openCase = async (ticket: Ticket) => {
     const latest = latestRunFor(ticket.id);
@@ -88,6 +111,28 @@ export function Inbox() {
         </div>
       ) : null}
 
+      {showcaseRun ? (
+        <section className="showcase" aria-label="Showcase case">
+          <div>
+            <div className="eyebrow">Start here · a finished case</div>
+            <h2 className="showcase-title">{showcaseTicket?.title ?? "A finished case"}</h2>
+            <p className="meta" style={{ margin: 0 }}>
+              {showcaseRun.id} · {showcaseRun.status} · proof bundle available
+            </p>
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {showcaseRun.status === "succeeded" ? (
+              <button className="btn" onClick={() => navigate(`/cases/${showcaseRun.id}/proof`)}>
+                Read the proof
+              </button>
+            ) : null}
+            <button className="btn ghost" onClick={() => navigate(`/cases/${showcaseRun.id}`)}>
+              Open the case
+            </button>
+          </div>
+        </section>
+      ) : null}
+
       <div className="inbox-grid">
         <section className="case-list" aria-label="Open cases">
           <div className="case-list-head">
@@ -107,12 +152,7 @@ export function Inbox() {
             </div>
           ) : (
             tickets.map((t) => (
-              <TicketRow
-                key={t.id}
-                ticket={t}
-                run={latestRunFor(t.id)}
-                onOpen={() => void openCase(t)}
-              />
+              <TicketRow key={t.id} ticket={t} run={latestRunFor(t.id)} onOpen={() => void openCase(t)} />
             ))
           )}
           {busy ? <div className="meta" style={{ padding: "8px 14px" }}>Opening case {busy}…</div> : null}
@@ -122,7 +162,8 @@ export function Inbox() {
           <div className="eyebrow">New case</div>
           <h2>File a failure report</h2>
           <p className="meta" style={{ marginTop: 0 }}>
-            The agent reads it, reproduces it, and proves what broke.
+            Runs against the bundled tickets-service: pagination, comments, due dates. Anything else fails
+            honestly rather than pretending.
           </p>
           <label className="field">
             <span className="eyebrow">Summary</span>
@@ -142,6 +183,22 @@ export function Inbox() {
               maxLength={8000}
             />
           </label>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
+            {EXAMPLES.map((ex) => (
+              <button
+                key={ex.label}
+                type="button"
+                className="chip"
+                style={{ cursor: "pointer", background: "transparent" }}
+                onClick={() => {
+                  setTitle(ex.title);
+                  setBody(ex.body);
+                }}
+              >
+                {ex.label}
+              </button>
+            ))}
+          </div>
           <div className="form-foot">
             <span className="meta">service · tickets-service</span>
             <button className="btn" type="submit">

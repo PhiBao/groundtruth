@@ -108,6 +108,7 @@ export function Proof({ id }: { id: string }) {
 
       <section>
         <div className="section-label">Exhibit B - patch</div>
+        <div className="meta" style={{ marginBottom: 6 }}>Source changes only; the reproduction test is exhibited above and below.</div>
         <Diff text={bundle.patch.diff} />
       </section>
 

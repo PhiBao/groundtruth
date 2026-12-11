@@ -26,4 +26,12 @@ export const SEED_TICKETS: Array<NewTicket & { id: string }> = [
     severity: "medium",
     seeded: true,
   },
+  {
+    id: "SUP-107",
+    title: "CSV export total does not match its line items",
+    body:
+      "A customer reports that the CSV export for T-100 does not add up. They sent this script (they run it themselves; we did not run it against production):\n\n```python\nimport csv, sys, urllib.request\nbase = sys.argv[1]\ntext = urllib.request.urlopen(base + '/tickets/T-100/export').read().decode()\nrows = list(csv.DictReader(text.splitlines()))\nitems = sum(float(r['amount']) for r in rows if r['charge_id'] != 'TOTAL')\ntotal = float(next(r['amount'] for r in rows if r['charge_id'] == 'TOTAL'))\nprint(f'line items: {items:.2f}  reported total: {total:.2f}')\nprint('MISMATCH' if abs(items - total) > 0.001 else 'ok')\n```\n\nExpected: the TOTAL equals the sum of the line items. Endpoint: GET /tickets/:id/export (the script takes the service base URL as its first argument).",
+    severity: "medium",
+    seeded: true,
+  },
 ];

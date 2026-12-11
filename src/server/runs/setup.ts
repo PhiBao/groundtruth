@@ -99,6 +99,25 @@ export async function createReproBox(deps: SetupDeps): Promise<ReproEnvironment>
   });
   if (baseline.exitCode !== 0) throw new Error("The fixture's baseline test suite fails - the reproduction environment is not trustworthy");
 
-  events.append(runId, "box_ready", { boxId: box.id, name, image: deps.image ?? "node:22-alpine" });
-  return { box, publicUrl: null };
+  // Run the service and expose it on a public URL so external-vantage checks
+  // (and customer scripts in probe sandboxes) can reach it.
+  const started = await box.exec("sh", ["-c", "nohup node src/server.js > /tmp/tickets.log 2>&1 & sleep 1; cat /tmp/tickets.log"], { cwd: "/workspace" });
+  let healthy = false;
+  for (let i = 0; i < 15 && !healthy; i++) {
+    const check = await box.exec("wget", ["-qO-", "http://127.0.0.1:4001/health"]);
+    healthy = check.exitCode === 0 && check.stdout.includes("tickets-service");
+    if (!healthy) await new Promise((r) => setTimeout(r, 500));
+  }
+  events.append(runId, "output", {
+    tool: "setup",
+    step: "start service",
+    exitCode: started.exitCode,
+    stdout: started.stdout.slice(-800),
+    healthy,
+  });
+  if (!healthy) throw new Error("The tickets service did not become healthy in the reproduction box");
+
+  const serviceUrl = await box.tunnel(4001);
+  events.append(runId, "box_ready", { boxId: box.id, name, image: deps.image ?? "node:22-alpine", serviceUrl });
+  return { box, publicUrl: serviceUrl };
 }

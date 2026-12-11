@@ -69,7 +69,11 @@ export function createBoxTools(): AgentTool[] {
           stderr: err.text,
         });
         return {
-          content: `exit ${r.exitCode}\n--- stdout ---\n${out.text}\n--- stderr ---\n${err.text}\n[E${cmdEvent.id} command, E${outEvent.id} output]`,
+          content: `exit ${r.exitCode}\n--- stdout ---\n${out.text}\n--- stderr ---\n${err.text}\n[E${cmdEvent.id} command, E${outEvent.id} output]${
+            r.exitCode !== 0
+              ? "\nIf this was killed at the timeout, it was probably waiting for input or running a server. Tests start the app in-process; for a server use `nohup ... &`."
+              : ""
+          }`,
           isError: r.exitCode !== 0,
         };
       },

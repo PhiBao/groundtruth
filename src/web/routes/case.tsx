@@ -123,8 +123,9 @@ export function Case({ id }: { id: string }) {
 
       <div className="case-grid">
         <div>
+          {verified ? <ProofPanel artifacts={artifacts} onOpenProof={() => navigate(`/cases/${id}/proof`)} /> : null}
           <Timeline events={stream.events} follow={follow} onFollowChange={setFollow} loading={stream.loading} />
-          <ProofPanel artifacts={artifacts} onOpenProof={() => navigate(`/cases/${id}/proof`)} />
+          {verified ? null : <ProofPanel artifacts={artifacts} onOpenProof={() => navigate(`/cases/${id}/proof`)} />}
         </div>
         <aside className="side" aria-label="Evidence">
           <EvidenceSidebar run={run} events={stream.events} artifacts={artifacts} connected={stream.connected} />

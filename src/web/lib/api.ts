@@ -36,4 +36,5 @@ export const api = {
   artifacts: (id: string) => request<{ artifacts: Artifact[] }>(`/api/runs/${id}/artifacts`),
   bundle: (id: string) => request<ProofBundle>(`/api/runs/${id}/bundle`),
   health: () => request<{ ok: boolean; providers: ProviderHealth[] }>("/api/health"),
+  config: () => request<{ showcaseRunId: string | null; serviceScope: string }>("/api/config"),
 };

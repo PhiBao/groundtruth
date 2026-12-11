@@ -21,6 +21,12 @@ CREATE TABLE IF NOT EXISTS comments (
   idempotency_key TEXT,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS charges (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ticket_id TEXT NOT NULL REFERENCES tickets(id),
+  label TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL
+);
 `;
 
 function iso(offsetMinutes = 0) {
@@ -84,6 +90,18 @@ export function seed(db) {
     ["T-105", "support@acme.test", "Looking now.", iso(-60)],
   ];
   for (const [ticket, author, body, at] of commentPlan) insertComment.run(ticket, author, body, null, at);
+
+  const insertCharge = db.prepare("INSERT INTO charges (ticket_id, label, amount_cents) VALUES (?, ?, ?)");
+  const chargePlan = [
+    ["T-100", "Parts", 199],
+    ["T-100", "Shipping", 199],
+    ["T-100", "Handling", 199],
+    ["T-101", "Annual plan", 1250],
+    ["T-102", "Seat upgrade", 499],
+    ["T-102", "Priority support", 899],
+    ["T-105", "Replacement unit", 450],
+  ];
+  for (const [ticket, label, cents] of chargePlan) insertCharge.run(ticket, label, cents);
 }
 
 export function openDb(path = process.env.DB_PATH ?? "./data/tickets.db") {

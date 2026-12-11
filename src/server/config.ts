@@ -20,6 +20,7 @@ const EnvSchema = z.object({
   WELLKNOWN_API_KEY: z.string().optional(),
   RUN_MAX_STEPS: z.coerce.number().default(40),
   RUN_MAX_MINUTES: z.coerce.number().default(12),
+  SHOWCASE_RUN_ID: z.string().optional(),
 });
 
 export type Config = z.infer<typeof EnvSchema>;
