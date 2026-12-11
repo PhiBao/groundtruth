@@ -1,4 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
+import { existsSync, statSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
 import { loadConfig, describeConfig, type Config } from "./config.js";
 import { openDb } from "./store/db.js";
 import { ticketRepo } from "./store/tickets.js";
@@ -17,6 +20,7 @@ import { RunManager } from "./runs/runManager.js";
 import { createReproBox } from "./runs/setup.js";
 import { assembleBundle } from "./agent/bundle.js";
 import { registerBundleRoutes } from "./routes/bundle.js";
+import { registerTicketRoutes } from "./routes/tickets.js";
 import { registerRunRoutes } from "./routes/runs.js";
 import { registerEventRoutes } from "./routes/events.js";
 import { registerHealthRoutes } from "./routes/health.js";
@@ -26,6 +30,18 @@ export interface Server {
   config: Config;
   manager: RunManager;
 }
+
+const WEB_ROOT = "dist/web";
+const MIME: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+};
 
 export async function buildServer(config: Config): Promise<Server> {
   const db = openDb(config.DATABASE_PATH);
@@ -96,9 +112,22 @@ export async function buildServer(config: Config): Promise<Server> {
   registerRunRoutes(app, manager, runs);
   registerEventRoutes(app, events);
   registerBundleRoutes(app, { runs, tickets, artifacts, probes, events });
+  registerTicketRoutes(app, tickets);
 
-  // Static SPA (built by Vite) is served in T16.
-  app.get("/", async () => ({ name: "Groundtruth", ok: true }));
+  // Static SPA (built by Vite).
+  if (existsSync(WEB_ROOT)) {
+    app.get("/*", async (req, reply) => {
+      const wildcard = (req.params as { "*": string })["*"] ?? "";
+      if (wildcard.startsWith("api/")) return reply.code(404).send({ error: "not found" });
+      const clean = normalize(wildcard).replace(/^(\.\.(\/|\\|$))+/, "");
+      let file = join(WEB_ROOT, clean);
+      if (!clean || !existsSync(file) || statSync(file).isDirectory()) file = join(WEB_ROOT, "index.html");
+      const content = await readFile(file);
+      return reply.type(MIME[extname(file)] ?? "application/octet-stream").send(content);
+    });
+  } else {
+    app.get("/", async () => ({ name: "Groundtruth", ok: true, web: "not built - run pnpm build" }));
+  }
 
   return { app, config, manager };
 }

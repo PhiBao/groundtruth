@@ -22,6 +22,25 @@ export type EventType =
   | "error"
   | "run_finished";
 
+export const EVENT_TYPES: EventType[] = [
+  "run_started",
+  "stage_started",
+  "stage_done",
+  "stage_failed",
+  "command",
+  "output",
+  "hypothesis",
+  "finding",
+  "artifact",
+  "probe_started",
+  "probe_finished",
+  "tool_resolved",
+  "box_ready",
+  "warning",
+  "error",
+  "run_finished",
+];
+
 export type Severity = "low" | "medium" | "high";
 
 export type ProviderName = "model" | "box" | "probe" | "discovery";
