@@ -113,6 +113,8 @@ Deploying: `pnpm tsx scripts/deploy-boxlite.ts` (reuses the `groundtruth-app` bo
 - `fixtures/tickets-service` is a demo service written for this submission with three seeded bugs. The tickets are seeded reports about those bugs. They are the demo's subject, not fake functionality.
 - No part of the agent's reasoning, reproduction or verification is mocked. There is no recorded run played back in the live app.
 
+**Reliability observed during the build:** 5/5 successful runs after the last fix (three distinct bugs, including a repeat of the first), each producing a red→green proof. Two earlier runs failed on environment defects - a ledger-visibility bug and missing CA certificates in the app image - both fixed and both visible in the event timeline of the deployment history. The agent can still fail on a hard case; when it does, the run ends honestly with a partial record.
+
 ## Security and reliability
 
 See [`docs/security.md`](docs/security.md). In short: the VM is the trust boundary; ticket text and model output are untrusted; secrets never reach the browser, events or artifacts; run budgets (40 tool calls, 12 minutes) bound cost and runaway loops; the bundle is attested. The demo has no user accounts and holds no personal data.

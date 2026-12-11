@@ -84,6 +84,22 @@ export function Case({ id }: { id: string }) {
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
           {verified ? <Stamp kind="green">Verified</Stamp> : reproduced ? <Stamp kind="red">Reproduced</Stamp> : null}
           {run ? <StatusChip status={run.status} /> : null}
+          {run && (run.status === "succeeded" || run.status === "failed") && ticket ? (
+            <button
+              className="btn ghost small"
+              onClick={async () => {
+                try {
+                  const next = await api.startRun(ticket.id);
+                  navigate(`/cases/${next.id}`);
+                } catch (e) {
+                  setError((e as Error).message);
+                }
+              }}
+              title="Start a fresh investigation for this report"
+            >
+              Run again
+            </button>
+          ) : null}
           <button className="btn ghost small" onClick={() => setDrawer(true)} title="Wellknown tools (T)">
             Tools
           </button>
