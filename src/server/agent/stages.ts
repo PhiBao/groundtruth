@@ -45,7 +45,14 @@ export const DEFAULT_GATES: Record<Stage, Gate> = {
     const art = ctx.artifacts.latest(ctx.runId, "failing_test");
     if (!art) return { ok: false, reason: "No failing test artifact yet. Write and run a test that fails for the reported symptom." };
     if (Number(art.meta.exitCode ?? 0) === 0) return { ok: false, reason: "The recorded test passed - it does not reproduce the bug." };
-    return { ok: true, reason: `failing test recorded: ${art.name}` };
+    if (art.meta.failureClass === "infra") {
+      return { ok: false, reason: "The test failed for an infrastructure reason (import or syntax error), not the reported bug. Fix the test first." };
+    }
+    const failed = art.meta.failedTests;
+    if (!Array.isArray(failed) || failed.length === 0) {
+      return { ok: false, reason: "No failing test name was found in the output - the reproduction is not attributable." };
+    }
+    return { ok: true, reason: `failing test recorded: ${failed.join(", ")}` };
   },
   localize: async (ctx) => {
     const art = ctx.artifacts.latest(ctx.runId, "finding");
@@ -64,10 +71,13 @@ export const DEFAULT_GATES: Record<Stage, Gate> = {
     const pass = ctx.artifacts.latest(ctx.runId, "passing_test");
     if (!pass) return { ok: false, reason: "No passing test artifact yet." };
     if (Number(pass.meta.exitCode ?? 1) !== 0) return { ok: false, reason: "The recorded verification test did not pass." };
-    if (fail && pass.meta.testName !== fail.meta.testName) {
+    const failingNames = Array.isArray(fail?.meta.failedTests) ? (fail.meta.failedTests as string[]) : [];
+    const passingNames = Array.isArray(pass.meta.passedTests) ? (pass.meta.passedTests as string[]) : [];
+    const shared = failingNames.filter((n) => passingNames.some((p) => p.includes(n) || n.includes(p)));
+    if (failingNames.length && shared.length === 0) {
       return { ok: false, reason: "The passing test is not the same test that failed - verify the exact same test." };
     }
-    return { ok: true, reason: `verified: ${pass.name}` };
+    return { ok: true, reason: `verified: ${shared[0] ?? pass.name}` };
   },
   report: async (ctx) => {
     const art = ctx.artifacts.latest(ctx.runId, "bundle");
