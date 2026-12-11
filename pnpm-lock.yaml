@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@boxlite-ai/boxlite':
+        specifier: ^0.16.2
+        version: 0.16.2
       fastify:
         specifier: ^5
         version: 5.12.8
@@ -130,6 +133,35 @@ packages:
   '@babel/types@7.29.18':
     resolution: {integrity: sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg==}
     engines: {node: '>=6.9.0'}
+
+  '@boxlite-ai/boxlite-darwin-arm64@0.16.2':
+    resolution: {integrity: sha512-XbSBO1JyRxrYXMoig89DG79TjuL9U8mPwCGOcU1iULCKNFeMr6gcTyMhulk/GzJIifqdzgpXdRSl03K4mCuv1w==}
+    engines: {node: '>=18.0.0'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@boxlite-ai/boxlite-linux-arm64-gnu@0.16.2':
+    resolution: {integrity: sha512-U8x+JF+Dx2OJvMf2mdHltKBpr3EQ+GEpB8dt2Q7OxQX+I3toMLpg/QAHhZuDCzGB4ZpFfNbZNzQESrrTPa+ZbA==}
+    engines: {node: '>=18.0.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@boxlite-ai/boxlite-linux-x64-gnu@0.16.2':
+    resolution: {integrity: sha512-qRYoVX720LK8fA2FhMc1HmSr17ALpkAg8x/DRPTR6w9S/SpDg7MwrjdO6GNsG+oAID+dS9Vh+LJRK7eDeF+OYQ==}
+    engines: {node: '>=18.0.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@boxlite-ai/boxlite@0.16.2':
+    resolution: {integrity: sha512-jLO+Ia1xA0mVGc2UQqzclxRdc4a7ZFVdYooQMJlc2fA+lyIGXQ5jK3ysAT9vp1FOYO0GQEjVnce1JZZDtrhelA==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      playwright-core: '>=1.58.0'
+    peerDependenciesMeta:
+      playwright-core:
+        optional: true
 
   '@esbuild/aix-ppc64@0.21.5':
     resolution: {integrity: sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ==}
@@ -1206,6 +1238,21 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.29.17
       '@babel/helper-validator-identifier': 7.29.17
+
+  '@boxlite-ai/boxlite-darwin-arm64@0.16.2':
+    optional: true
+
+  '@boxlite-ai/boxlite-linux-arm64-gnu@0.16.2':
+    optional: true
+
+  '@boxlite-ai/boxlite-linux-x64-gnu@0.16.2':
+    optional: true
+
+  '@boxlite-ai/boxlite@0.16.2':
+    optionalDependencies:
+      '@boxlite-ai/boxlite-darwin-arm64': 0.16.2
+      '@boxlite-ai/boxlite-linux-arm64-gnu': 0.16.2
+      '@boxlite-ai/boxlite-linux-x64-gnu': 0.16.2
 
   '@esbuild/aix-ppc64@0.21.5':
     optional: true
