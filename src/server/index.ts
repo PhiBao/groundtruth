@@ -11,6 +11,7 @@ import { createSandcoveryProvider } from "./providers/sandcovery.js";
 import { createToolRegistry } from "./agent/tools/index.js";
 import { createBoxTools } from "./agent/tools/box.js";
 import { RunManager } from "./runs/runManager.js";
+import { createReproBox } from "./runs/setup.js";
 import { registerRunRoutes } from "./routes/runs.js";
 import { registerEventRoutes } from "./routes/events.js";
 import { registerHealthRoutes } from "./routes/health.js";
@@ -54,6 +55,16 @@ export async function buildServer(config: Config): Promise<Server> {
     registry,
     probeProvider,
     budgets: { maxSteps: config.RUN_MAX_STEPS, maxMinutes: config.RUN_MAX_MINUTES },
+    createBox: async (runId) => {
+      const env = await createReproBox({
+        runId,
+        boxProvider,
+        events,
+        artifacts,
+        fixtureDir: "fixtures/tickets-service",
+      });
+      return { box: env.box, publicUrl: env.publicUrl };
+    },
   });
 
   const app = Fastify({ logger: false });

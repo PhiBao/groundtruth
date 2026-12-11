@@ -1,0 +1,81 @@
+import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { BoxHandle, BoxProvider } from "../providers/boxlite.js";
+import type { EventLog } from "../events/eventLog.js";
+import type { ArtifactRepo } from "../store/artifacts.js";
+
+const EXCLUDED = new Set(["node_modules", "data", "package-lock.json", ".git", ".DS_Store"]);
+
+export interface ReproEnvironment {
+  box: BoxHandle;
+  publicUrl: string | null;
+}
+
+export interface SetupDeps {
+  runId: string;
+  boxProvider: BoxProvider;
+  events: EventLog;
+  artifacts: ArtifactRepo;
+  fixtureDir: string;
+  image?: string;
+}
+
+function stageFixture(fixtureDir: string): string {
+  const staged = mkdtempSync(join(tmpdir(), "gt-fixture-"));
+  cpSync(fixtureDir, staged, {
+    recursive: true,
+    filter: (src) => {
+      const name = src.split("/").pop() ?? "";
+      return !EXCLUDED.has(name);
+    },
+  });
+  return staged;
+}
+
+/**
+ * SETUP stage: boot a fresh reproduction VM, copy the fixture repo in,
+ * install dependencies and prove the baseline suite runs. Emits box_ready.
+ */
+export async function createReproBox(deps: SetupDeps): Promise<ReproEnvironment> {
+  const { runId, events } = deps;
+  const name = `gt-repro-${runId}`;
+  events.append(runId, "command", { tool: "setup", step: "create box", name });
+  const box = await deps.boxProvider.createBox({ name, image: deps.image ?? "node:22-alpine" });
+
+  const staged = stageFixture(deps.fixtureDir);
+  try {
+    await box.copyIn(staged, "/workspace");
+  } finally {
+    rmSync(staged, { recursive: true, force: true });
+  }
+
+  const install = await box.exec("npm", ["install", "--no-audit", "--no-fund"], { cwd: "/workspace", timeoutSecs: 300 });
+  events.append(runId, "output", {
+    tool: "setup",
+    step: "npm install",
+    exitCode: install.exitCode,
+    stdout: install.stdout.slice(-1500),
+    stderr: install.stderr.slice(-1500),
+  });
+  if (install.exitCode !== 0) throw new Error(`npm install failed in the reproduction box: ${install.stderr.slice(-500)}`);
+
+  const baseline = await box.exec("npm", ["test"], { cwd: "/workspace", timeoutSecs: 180 });
+  deps.artifacts.create({
+    runId,
+    kind: "log",
+    name: "baseline-tests.log",
+    content: `$ npm test\nexit ${baseline.exitCode}\n\n${baseline.stdout}\n${baseline.stderr}`,
+  });
+  events.append(runId, "output", {
+    tool: "setup",
+    step: "baseline tests",
+    exitCode: baseline.exitCode,
+    stdout: baseline.stdout.slice(-1500),
+    stderr: baseline.stderr.slice(-1500),
+  });
+  if (baseline.exitCode !== 0) throw new Error("The fixture's baseline test suite fails - the reproduction environment is not trustworthy");
+
+  events.append(runId, "box_ready", { boxId: box.id, name, image: deps.image ?? "node:22-alpine" });
+  return { box, publicUrl: null };
+}
