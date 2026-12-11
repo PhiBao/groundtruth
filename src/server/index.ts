@@ -18,6 +18,7 @@ import { createReproduceTools } from "./agent/tools/reproduce.js";
 import { createFindingTools } from "./agent/tools/findings.js";
 import { createFixTools } from "./agent/tools/fix.js";
 import { createDiscoveryTools } from "./agent/tools/discovery.js";
+import { createProbeTools } from "./agent/tools/probes.js";
 import { RunManager } from "./runs/runManager.js";
 import { createReproBox } from "./runs/setup.js";
 import { assembleBundle } from "./agent/bundle.js";
@@ -78,6 +79,7 @@ export async function buildServer(config: Config): Promise<Server> {
     ...createFindingTools(),
     ...createFixTools(),
     ...createDiscoveryTools(discovery),
+    ...createProbeTools(),
   ]);
   const manager = new RunManager({
     runs,
