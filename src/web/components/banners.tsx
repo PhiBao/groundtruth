@@ -33,3 +33,4 @@ export function ProviderStatus({ providers }: { providers: ProviderHealth[] }) {
     </span>
   );
 }
+

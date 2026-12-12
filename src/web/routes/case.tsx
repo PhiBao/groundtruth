@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Artifact, Run, Ticket } from "@shared/types";
+import type { Artifact, ProviderHealth, Run, Ticket } from "@shared/types";
 import { api } from "../lib/api";
 import { navigate } from "../lib/router";
 import { useRunStream } from "../hooks/useRunStream";
@@ -21,6 +21,14 @@ export function Case({ id }: { id: string }) {
   const [follow, setFollow] = useState(true);
   const [drawer, setDrawer] = useState(false);
   const [machineOpen, setMachineOpen] = useState(false);
+  const [providers, setProviders] = useState<ProviderHealth[]>([]);
+
+  useEffect(() => {
+    api
+      .health()
+      .then((h) => setProviders(h.providers))
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     setRun(null);
@@ -149,7 +157,7 @@ export function Case({ id }: { id: string }) {
           {verified ? null : <ProofPanel artifacts={artifacts} onOpenProof={() => navigate(`/cases/${id}/proof`)} />}
         </div>
         <aside className="side" aria-label="Evidence">
-          <EvidenceSidebar run={run} events={stream.events} artifacts={artifacts} connected={stream.connected} />
+          <EvidenceSidebar run={run} events={stream.events} artifacts={artifacts} connected={stream.connected} providers={providers} />
         </aside>
       </div>
 

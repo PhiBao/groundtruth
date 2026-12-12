@@ -25,8 +25,13 @@ export function App() {
 
   return (
     <div className="shell">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
       <Topbar />
-      <main className="page">{body}</main>
+      <main className="page" id="main">
+        {body}
+      </main>
     </div>
   );
 }

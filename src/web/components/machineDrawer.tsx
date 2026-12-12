@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MachineSnapshot } from "@shared/types";
 import { api } from "../lib/api";
 
@@ -20,6 +20,15 @@ function Block({ label, text, empty }: { label: string; text: string; empty: str
 export function MachineDrawer({ open, onClose, runId }: { open: boolean; onClose: () => void; runId: string }) {
   const [snap, setSnap] = useState<MachineSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const lastFocus = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    lastFocus.current = document.activeElement as HTMLElement;
+    closeRef.current?.focus();
+    return () => lastFocus.current?.focus();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -61,7 +70,7 @@ export function MachineDrawer({ open, onClose, runId }: { open: boolean; onClose
             <span className="eyebrow">Machine · BoxLite microVM</span>
             <div style={{ fontFamily: "var(--serif)", fontSize: 22 }}>{snap?.boxId ?? "reading…"}</div>
           </div>
-          <button className="btn ghost small" onClick={onClose} aria-label="Close">
+          <button ref={closeRef} className="btn ghost small" onClick={onClose} aria-label="Close">
             Esc
           </button>
         </div>

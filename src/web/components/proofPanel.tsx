@@ -60,7 +60,9 @@ export function ProofPanel({
           <button
             key={t.key}
             role="tab"
+            id={`proof-tab-${t.key}`}
             aria-selected={tab === t.key}
+            aria-controls="proof-panel"
             className="proof-tab"
             disabled={t.disabled}
             onClick={() => setTab(t.key)}
@@ -69,7 +71,7 @@ export function ProofPanel({
           </button>
         ))}
       </div>
-      <div className="proof-body">
+      <div className="proof-body" id="proof-panel" role="tabpanel" aria-labelledby={`proof-tab-${tab}`}>
         {exhibit ? (
           <div className={`exhibit-panel ${exitCode === 0 ? "green" : "red"}`}>
             <div className="exhibit-title">

@@ -51,6 +51,8 @@ export function Timeline({
       <div
         ref={scroller}
         style={{ maxHeight: "62vh", overflowY: "auto" }}
+        aria-live="polite"
+        aria-relevant="additions"
         onScroll={() => {
           if (programmatic.current) return;
           const el = scroller.current;

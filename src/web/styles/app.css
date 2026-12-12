@@ -122,6 +122,22 @@ button {
   padding: var(--s6) var(--s5) var(--s8);
   flex: 1;
 }
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper-2);
+  padding: 8px 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  text-decoration: none;
+}
+.skip:focus {
+  left: 12px;
+  top: 8px;
+}
 .page-head {
   margin-bottom: var(--s5);
 }

@@ -130,6 +130,17 @@ export async function buildServer(config: Config): Promise<Server> {
 
   const app = Fastify({ logger: false });
   manager.recoverOrphans();
+  app.addHook("onSend", async (_req, reply, payload) => {
+    reply.header("X-Content-Type-Options", "nosniff");
+    reply.header("Referrer-Policy", "strict-origin-when-cross-origin");
+    reply.header("X-Frame-Options", "DENY");
+    reply.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    reply.header(
+      "Content-Security-Policy",
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+    );
+    return payload;
+  });
   registerHealthRoutes(app, config);
   registerRunRoutes(app, manager, runs);
   registerEventRoutes(app, events);
@@ -142,7 +153,6 @@ export async function buildServer(config: Config): Promise<Server> {
   app.get("/api/config", async () => ({
     showcaseRunId: config.SHOWCASE_RUN_ID ?? null,
     serviceScope: "tickets-service",
-    deadlineNote: null,
   }));
 
   // Static SPA (built by Vite).

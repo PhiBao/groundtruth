@@ -1,5 +1,6 @@
 import type { Run, RunEvent } from "@shared/types";
-import type { Artifact } from "@shared/types";
+import type { Artifact, ProviderHealth } from "@shared/types";
+import { ProviderStatus } from "./banners";
 
 function scrollToEvent(id: number) {
   document.getElementById(`event-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -10,11 +11,13 @@ export function EvidenceSidebar({
   events,
   artifacts,
   connected,
+  providers,
 }: {
   run: Run | null;
   events: RunEvent[];
   artifacts: Artifact[];
   connected: boolean;
+  providers: ProviderHealth[];
 }) {
   const probeEvents = events.filter((e) => e.type === "probe_started" || e.type === "probe_finished");
   const toolEvents = events.filter((e) => e.type === "tool_resolved");
@@ -50,6 +53,11 @@ export function EvidenceSidebar({
             <span className="k">Probes</span>
             <span className="v mono">{probeEvents.length ? `${probeEvents.length} events` : "none yet"}</span>
           </div>
+          {providers.length ? (
+            <div style={{ paddingTop: 8 }}>
+              <ProviderStatus providers={providers} />
+            </div>
+          ) : null}
         </div>
       </section>
 
