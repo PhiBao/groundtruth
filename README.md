@@ -138,10 +138,10 @@ Deploying: `pnpm tsx scripts/deploy-boxlite.ts` (reuses the `groundtruth-app` bo
 - Every gate: the failing test and the passing test are executed; their exit codes come from the process.
 
 **Purpose-built fixtures (labelled):**
-- `fixtures/tickets-service` is a demo service written for this submission with four seeded bugs. The tickets are seeded reports about those bugs. They are the demo's subject, not fake functionality.
+- `fixtures/tickets-service` (Express + SQLite) and `fixtures/billing-service` (Fastify + JSON store) are demo services written for this submission with six seeded bugs between them. The tickets are seeded reports about those bugs. They are the demo's subject, not fake functionality.
 - No part of the agent's reasoning, reproduction or verification is mocked. There is no recorded run played back in the live app.
 
-**Reliability observed during the build:** 8/8 successful runs after the last fix, across four distinct bugs (pagination, idempotency, timezone, CSV money rounding) and repeats, each producing a red→green proof. Two earlier runs failed on environment defects - a ledger-visibility bug and missing CA certificates in the app image - both fixed. The agent can still fail on a hard case; when it does, the run ends honestly with a partial record.
+**Reliability observed during the build:** 11/11 successful runs after the last fix, across six distinct bugs in two different services (pagination, idempotency, timezone, CSV money rounding on the tickets service; cache staleness and unawaited writes on the billing service). Two earlier runs failed on environment defects - a ledger-visibility bug and missing CA certificates in the app image - both fixed. The agent can still fail on a hard case; when it does, the run ends honestly with a partial record.
 
 ## Security and reliability
 

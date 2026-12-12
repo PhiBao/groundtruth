@@ -105,7 +105,7 @@ export async function createReproBox(deps: SetupDeps): Promise<ReproEnvironment>
   let healthy = false;
   for (let i = 0; i < 15 && !healthy; i++) {
     const check = await box.exec("wget", ["-qO-", "http://127.0.0.1:4001/health"]);
-    healthy = check.exitCode === 0 && check.stdout.includes("tickets-service");
+    healthy = check.exitCode === 0 && check.stdout.includes('"ok":true');
     if (!healthy) await new Promise((r) => setTimeout(r, 500));
   }
   events.append(runId, "output", {
@@ -115,7 +115,7 @@ export async function createReproBox(deps: SetupDeps): Promise<ReproEnvironment>
     stdout: started.stdout.slice(-800),
     healthy,
   });
-  if (!healthy) throw new Error("The tickets service did not become healthy in the reproduction box");
+  if (!healthy) throw new Error("The demo service did not become healthy in the reproduction box");
 
   const serviceUrl = await box.tunnel(4001);
   events.append(runId, "box_ready", { boxId: box.id, name, image: deps.image ?? "node:22-alpine", serviceUrl });

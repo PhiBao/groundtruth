@@ -34,4 +34,22 @@ export const SEED_TICKETS: Array<NewTicket & { id: string }> = [
     severity: "medium",
     seeded: true,
   },
+  {
+    id: "SUP-201",
+    title: "Invoice total stays stale after an update",
+    body:
+      "After we PATCH an invoice (for example changing the amount on INV-1), a GET of the same invoice still returns the old values for about a minute.\n\nSteps: GET /invoices/INV-1, PATCH /invoices/INV-1 { \"amountCents\": 9999 }, GET /invoices/INV-1 - the old amount is back. Expected: the read reflects the write.",
+    service: "billing-service",
+    severity: "high",
+    seeded: true,
+  },
+  {
+    id: "SUP-202",
+    title: "Payment missing right after it succeeds",
+    body:
+      "POST /invoices/INV-1/payments returns 201, but an immediate GET /invoices/INV-1/payments shows nothing. If we wait a second it appears.\n\nExpected: after a 201 the payment is readable.",
+    service: "billing-service",
+    severity: "medium",
+    seeded: true,
+  },
 ];

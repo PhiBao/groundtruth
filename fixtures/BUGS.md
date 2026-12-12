@@ -33,3 +33,21 @@ The fixture repo `fixtures/tickets-service/` is copied into the reproduction VM,
 - Expected: TOTAL equals the sum of the displayed line items.
 - Failing test shape: fetch the export, parse the CSV, assert |sum(lines) - total| < 0.001.
 - Fix area: `src/app.js` export handler.
+
+## billing-service (second fixture, different stack and bug class)
+
+### Bug 5 - stale invoice after update
+
+- Report: "After PATCH /invoices/INV-1 changes the amount, GET /invoices/INV-1 still returns the old one for a minute."
+- Cause: the PATCH handler writes the store but never invalidates the TTL cache; the read path serves the stale entry for 60s.
+- Expected: a read after a successful write returns the new value.
+- Failing test shape: GET, PATCH, GET again, assert the amount changed (the `cached: true` field exposes it).
+- Fix area: `src/app.js` PATCH handler (cache.invalidate) or a write-through cache.
+
+### Bug 6 - payment missing right after it succeeds
+
+- Report: "POST /invoices/INV-1/payments returns 201, but GET /invoices/INV-1/payments right after shows nothing."
+- Cause: `store.addPayment(...)` is async (150ms) and not awaited; the handler replies before the write lands.
+- Expected: after a 201, the payment is readable.
+- Failing test shape: POST then GET, assert the payment is present.
+- Fix area: `src/app.js` payment handler (await + error handling).

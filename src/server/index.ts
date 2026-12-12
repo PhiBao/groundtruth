@@ -38,6 +38,12 @@ export interface Server {
 }
 
 const WEB_ROOT = join(APP_ROOT, "dist/web");
+
+/** Demo services the agent can investigate. Each is a self-contained repo. */
+const FIXTURES: Record<string, string> = {
+  "tickets-service": join(APP_ROOT, "fixtures/tickets-service"),
+  "billing-service": join(APP_ROOT, "fixtures/billing-service"),
+};
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -94,13 +100,15 @@ export async function buildServer(config: Config): Promise<Server> {
     registry,
     probeProvider,
     budgets: { maxSteps: config.RUN_MAX_STEPS, maxMinutes: config.RUN_MAX_MINUTES },
-    createBox: async (runId) => {
+    createBox: async (runId, ticket) => {
+      const fixtureDir = FIXTURES[ticket.service];
+      if (!fixtureDir) throw new Error(`No fixture configured for service ${ticket.service}`);
       const env = await createReproBox({
         runId,
         boxProvider,
         events,
         artifacts,
-        fixtureDir: join(APP_ROOT, "fixtures/tickets-service"),
+        fixtureDir,
       });
       return { box: env.box, publicUrl: env.publicUrl };
     },

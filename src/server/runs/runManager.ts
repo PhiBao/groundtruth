@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Run, MachineSnapshot } from "../../shared/types.js";
+import type { Run, Ticket, MachineSnapshot } from "../../shared/types.js";
 import type { EventLog } from "../events/eventLog.js";
 import type { ArtifactRepo } from "../store/artifacts.js";
 import type { ProbeRepo, RunRepo } from "../store/runs.js";
@@ -29,7 +29,7 @@ export interface RunManagerDeps {
   registry: ToolRegistry;
   probeProvider: ProbeProvider | null;
   budgets: { maxSteps: number; maxMinutes: number };
-  createBox?: (runId: string) => Promise<{ box: ToolContext["box"]; publicUrl: string | null }>;
+  createBox?: (runId: string, ticket: Ticket) => Promise<{ box: ToolContext["box"]; publicUrl: string | null }>;
   assembleProof?: (runId: string, ctx: ToolContext) => Promise<void>;
 }
 
@@ -120,7 +120,7 @@ export class RunManager {
     };
     try {
       if (d.createBox) {
-        const { box, publicUrl } = await d.createBox(runId);
+        const { box, publicUrl } = await d.createBox(runId, ticket);
         toolContext.box = box;
         toolContext.boxPublicUrl = publicUrl;
         if (box) {

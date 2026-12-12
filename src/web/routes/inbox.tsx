@@ -162,8 +162,8 @@ export function Inbox() {
           <div className="eyebrow">New case</div>
           <h2>File a failure report</h2>
           <p className="meta" style={{ marginTop: 0 }}>
-            Runs against the bundled tickets-service: pagination, comments, due dates. Anything else fails
-            honestly rather than pretending.
+            Runs against the bundled demo services (tickets, billing). Anything outside them fails honestly
+            rather than pretending.
           </p>
           <label className="field">
             <span className="eyebrow">Summary</span>
@@ -200,7 +200,7 @@ export function Inbox() {
             ))}
           </div>
           <div className="form-foot">
-            <span className="meta">service · tickets-service</span>
+            <span className="meta">service · tickets / billing</span>
             <button className="btn" type="submit">
               File report
             </button>
