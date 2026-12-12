@@ -55,7 +55,7 @@ export function ProofPanel({
         <span className="arrow">→</span>
         {passing ? <span className="exit good">exit {String(passing.meta.exitCode ?? 0)}</span> : <span className="exit">pending</span>}
       </div>
-      <div className="proof-tabs" role="tablist">
+      <div className="proof-tabs" role="tablist" aria-label="Proof exhibits">
         {tabs.map((t) => (
           <button
             key={t.key}

@@ -121,6 +121,7 @@ export async function buildServer(config: Config): Promise<Server> {
   });
 
   const app = Fastify({ logger: false });
+  manager.recoverOrphans();
   registerHealthRoutes(app, config);
   registerRunRoutes(app, manager, runs);
   registerEventRoutes(app, events);

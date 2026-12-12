@@ -984,3 +984,53 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- print: the case file on paper ---------- */
+@media print {
+  .topbar,
+  .drawer,
+  .drawer-backdrop,
+  .btn,
+  .proof-tabs {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 12px;
+  }
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+  .case-file-head {
+    border-bottom-color: #000;
+  }
+  .term,
+  .diff {
+    background: #fff !important;
+    color: #000 !important;
+    border: 1px solid #999;
+    max-height: none;
+    overflow: visible;
+    white-space: pre-wrap;
+  }
+  .diff .add {
+    color: #000;
+    background: #e8e8e8;
+  }
+  .diff .del {
+    color: #000;
+    background: #f3f3f3;
+    text-decoration: line-through;
+  }
+  .diff .ctx {
+    color: #444;
+  }
+  .exhibit-panel {
+    break-inside: avoid;
+  }
+  .hash {
+    color: #333;
+  }
+}

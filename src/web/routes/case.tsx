@@ -9,6 +9,7 @@ import { StatusChip, Stamp } from "../components/chip";
 import { EvidenceSidebar } from "../components/evidenceSidebar";
 import { ProofPanel } from "../components/proofPanel";
 import { ToolsDrawer } from "../components/toolsDrawer";
+import { MachineDrawer } from "../components/machineDrawer";
 import { ErrorBanner } from "../components/banners";
 
 export function Case({ id }: { id: string }) {
@@ -19,6 +20,7 @@ export function Case({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null);
   const [follow, setFollow] = useState(true);
   const [drawer, setDrawer] = useState(false);
+  const [machineOpen, setMachineOpen] = useState(false);
 
   useEffect(() => {
     setRun(null);
@@ -53,9 +55,9 @@ export function Case({ id }: { id: string }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "t" && !e.metaKey && !e.ctrlKey && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
-        setDrawer((d) => !d);
-      }
+      if (e.metaKey || e.ctrlKey || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.key === "t") setDrawer((d) => !d);
+      if (e.key === "m") setMachineOpen((m) => !m);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -100,9 +102,28 @@ export function Case({ id }: { id: string }) {
               Run again
             </button>
           ) : null}
+          <button className="btn ghost small" onClick={() => setMachineOpen(true)} title="Reproduction machine (M)">
+            Machine
+          </button>
           <button className="btn ghost small" onClick={() => setDrawer(true)} title="Wellknown tools (T)">
             Tools
           </button>
+          {run?.status === "running" ? (
+            <button
+              className="btn ghost small"
+              onClick={async () => {
+                try {
+                  await api.cancelRun(id);
+                  setRun(await api.run(id));
+                } catch (e) {
+                  setError((e as Error).message);
+                }
+              }}
+              title="Stop this investigation"
+            >
+              Cancel
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -133,6 +154,7 @@ export function Case({ id }: { id: string }) {
       </div>
 
       <ToolsDrawer open={drawer} onClose={() => setDrawer(false)} />
+      <MachineDrawer open={machineOpen} onClose={() => setMachineOpen(false)} runId={id} />
     </>
   );
 }

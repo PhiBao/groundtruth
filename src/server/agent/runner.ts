@@ -21,6 +21,7 @@ export interface RunnerOptions {
   budgets: RunnerBudgets;
   onStage?: (stage: Stage) => void;
   onVerify?: (ctx: ToolContext) => Promise<void>;
+  signal?: AbortSignal;
 }
 
 export interface RunResult {
@@ -65,6 +66,9 @@ export class AgentRunner {
     ];
 
     for (;;) {
+      if (this.opts.signal?.aborted) {
+        return this.fail("Cancelled before the proof was complete");
+      }
       if (this.steps >= this.opts.budgets.maxSteps) {
         return this.fail("Step budget exhausted before the proof was complete");
       }
@@ -77,6 +81,7 @@ export class AgentRunner {
         reply = await this.opts.model.chat({
           messages,
           tools: [...this.opts.registry.schemas(), FINISH_STAGE_SCHEMA],
+          signal: this.opts.signal,
         });
       } catch (e) {
         return this.fail(`Model call failed: ${(e as Error).message}`);

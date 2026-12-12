@@ -14,7 +14,7 @@ const silentModel: ModelProvider = {
   },
 };
 
-function setup(maxSteps = 2) {
+function setup(maxSteps = 2, model: ModelProvider = silentModel) {
   const db = openDb(":memory:");
   const tickets = ticketRepo(db);
   tickets.create({ id: "SUP-1", title: "Bug", body: "breaks" });
@@ -28,7 +28,7 @@ function setup(maxSteps = 2) {
     events,
     artifacts,
     probes,
-    model: silentModel,
+    model,
     modelId: "fake-model",
     registry: createToolRegistry([]),
     probeProvider: null,
@@ -55,5 +55,43 @@ describe("run manager", () => {
   it("rejects an unknown ticket", async () => {
     const { manager } = setup();
     await expect(manager.start("nope")).rejects.toThrow(/Unknown ticket/);
+  });
+
+  it("cancels an active run and records it honestly", async () => {
+    const slowModel: ModelProvider = {
+      async chat() {
+        await new Promise((r) => setTimeout(r, 15));
+        return { content: null, toolCalls: [], finishReason: "stop", usage: null };
+      },
+    };
+    const { manager, runs } = setup(200, slowModel);
+    const run = await manager.start("SUP-1");
+    expect(manager.cancel(run.id)).toBe(true);
+    await manager.whenIdle();
+    const final = runs.get(run.id);
+    expect(final?.status).toBe("failed");
+    expect(String(final?.error)).toMatch(/Cancelled/);
+    expect(manager.cancel(run.id)).toBe(false);
+  });
+
+  it("recovers runs orphaned by a server restart", async () => {
+    const { manager, runs } = setup();
+    const run = await manager.start("SUP-1");
+    // Simulate a crash: the row stays 'running' with no active task.
+    await manager.whenIdle();
+    runs.update(run.id, { status: "running", error: null, finishedAt: null });
+    const recovered = manager.recoverOrphans();
+    expect(recovered).toBeGreaterThan(0);
+    expect(runs.get(run.id)?.status).toBe("failed");
+    expect(String(runs.get(run.id)?.error)).toMatch(/restarted/);
+  });
+
+  it("reports a stopped machine for a finished run", async () => {
+    const { manager, runs } = setup();
+    const run = await manager.start("SUP-1");
+    await manager.whenIdle();
+    const snap = await manager.machine(run.id);
+    expect(snap?.running).toBe(false);
+    expect(snap?.boxId).toBe(runs.get(run.id)?.boxId ?? null);
   });
 });

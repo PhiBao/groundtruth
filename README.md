@@ -95,6 +95,34 @@ pnpm test                  # vitest
 
 Required env: `TOKENFACTORY_API_KEY` (model), `BOXLITE_API_KEY` (reproduction VM and hosting), `SANDCOVERY_API_KEY` (probes), optional `WELLKNOWN_API_KEY`. See `.env.example`.
 
+## API
+
+Base: the app's own origin. All JSON except the SSE stream.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | Provider availability (model, box, probe, discovery) |
+| GET | `/api/config` | Public runtime config (showcase run id, service scope) |
+| GET/POST | `/api/tickets` | List / file a failure report |
+| GET | `/api/tickets/:id` | One report |
+| GET | `/api/runs` | Run history |
+| POST | `/api/runs` | Start a run: `{ "ticketId": "SUP-104" }` (one active run) |
+| GET | `/api/runs/:id` | Run status |
+| POST | `/api/runs/:id/cancel` | Cancel the active run |
+| GET | `/api/runs/:id/events` | SSE stream (`?format=json` for a snapshot, `Last-Event-ID` replays) |
+| GET | `/api/runs/:id/machine` | Read-only snapshot of the reproduction VM |
+| GET | `/api/runs/:id/artifacts` | Exhibits produced by the run |
+| GET | `/api/runs/:id/bundle` | The attested proof bundle (409 until complete) |
+| GET | `/api/tools/resolve?q=` | Live tools from Wellknown |
+| GET | `/.well-known/agent-card.json` | The agent card announced to Wellknown |
+
+Example:
+
+```bash
+curl -s -X POST localhost:3000/api/runs -H 'content-type: application/json' -d '{"ticketId":"SUP-104"}'
+curl -s localhost:3000/api/runs/<runId>/events?format=json | jq '.events[-3]'
+```
+
 Deploying: `pnpm tsx scripts/deploy-boxlite.ts` (reuses the `groundtruth-app` box, rebuilds and restarts, prints the public URL). `pnpm tsx scripts/box-shell.ts groundtruth-app sh -c '...'` for ops.
 
 ## Demo

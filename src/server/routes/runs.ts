@@ -23,4 +23,17 @@ export function registerRunRoutes(app: FastifyInstance, manager: RunManager, run
       return reply.code(400).send({ error: (e as Error).message });
     }
   });
+
+  app.post<{ Params: { id: string } }>("/api/runs/:id/cancel", async (req, reply) => {
+    if (!runs.get(req.params.id)) return reply.code(404).send({ error: "run not found" });
+    return manager.cancel(req.params.id)
+      ? { cancelled: true }
+      : reply.code(409).send({ error: "run is not active" });
+  });
+
+  app.get<{ Params: { id: string } }>("/api/runs/:id/machine", async (req, reply) => {
+    const snapshot = await manager.machine(req.params.id);
+    if (!snapshot) return reply.code(404).send({ error: "run not found" });
+    return snapshot;
+  });
 }

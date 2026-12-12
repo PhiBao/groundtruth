@@ -124,6 +124,15 @@ export interface ToolRecord {
   lastObservedOkAt: string | null;
 }
 
+export interface MachineSnapshot {
+  running: boolean;
+  boxId: string | null;
+  serviceUrl: string | null;
+  files: string;
+  serviceLog: string;
+  gitStatus: string;
+}
+
 export interface TestExhibit {
   name: string;
   path: string;

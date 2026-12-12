@@ -1,4 +1,4 @@
-import type { Artifact, ProofBundle, ProviderHealth, Run, RunEvent, Ticket } from "@shared/types";
+import type { Artifact, MachineSnapshot, ProofBundle, ProviderHealth, Run, RunEvent, Ticket } from "@shared/types";
 
 export class ApiError extends Error {
   constructor(
@@ -31,6 +31,8 @@ export const api = {
     request<Ticket>("/api/tickets", { method: "POST", body: JSON.stringify(input) }),
   runs: () => request<{ runs: Run[] }>("/api/runs"),
   run: (id: string) => request<Run>(`/api/runs/${id}`),
+  machine: (id: string) => request<MachineSnapshot>(`/api/runs/${id}/machine`),
+  cancelRun: (id: string) => request<{ cancelled: boolean }>(`/api/runs/${id}/cancel`, { method: "POST" }),
   startRun: (ticketId: string) => request<Run>("/api/runs", { method: "POST", body: JSON.stringify({ ticketId }) }),
   events: (id: string) => request<{ events: RunEvent[] }>(`/api/runs/${id}/events?format=json`),
   artifacts: (id: string) => request<{ artifacts: Artifact[] }>(`/api/runs/${id}/artifacts`),
